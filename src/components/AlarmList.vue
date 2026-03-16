@@ -32,20 +32,21 @@
           </div>
           <div class="flex items-start gap-3">
             <div class="w-10 h-10 bg-slate-800 rounded flex flex-none overflow-hidden">
-              <img :alt="alarm.message" class="object-cover w-full h-full" :src="alarm.image_Path"/>
+              <img :alt="getAlarmMessage(alarm)" class="object-cover w-full h-full" :src="getImageUrl(alarm.image_path)"/>
             </div>
             <div class="flex-1">
               <p class="text-[11px] font-bold text-red-400">
-                {{ alarm.message }}
+                {{ getAlarmMessage(alarm) }}
               </p>
               <p class="text-[10px] text-slate-400 mt-1">设备: {{ alarm.camera_name }}</p>
-              <p class="text-[10px] text-slate-400 mt-1">检测目标数: {{ alarm.detections }}</p>
+              <p class="text-[10px] text-slate-400 mt-1">检测目标数: {{ alarm.target_count }}</p>
+              <p class="text-[10px] text-slate-400 mt-1">持续时间: {{ alarm.duration.toFixed(2) }}秒</p>
               <p class="text-[10px] text-slate-500 font-mono mt-0.5">{{ formatTime(alarm.timestamp) }}</p>
             </div>
           </div>
           <div class="mt-2 flex justify-end gap-2">
             <button class="btn">即刻处置</button>
-            <button class="btn btn-primary" @click="playVideo(alarm.video_Path)">查看录像</button>
+            <button class="btn btn-primary" @click="playVideo(getVideoUrl(alarm.video_path))">查看录像</button>
           </div>
         </div>
         
@@ -108,101 +109,101 @@ async function fetchAlarms() {
         camera_id: 1,
         camera_name: "Camera 1",
         timestamp: "2026-03-16T15:13:18.516003",
-        image_Path: "https://modao.cc/agent-py/media/generated_images/2026-03-11/2f416808301a443f8b9e3aea67b97868.jpg",
-        video_Path: "http://192.168.137.189:8000/alarms/video/cam0/alarm_20260316_151318.mp4",
-        detections: 2,
-        duration: 2.389173746109009,
-        message: "摄像头 Camera 1 检测到入侵，目标数: 2"
+        image_path: "alarm_records/cam0/alarm_20260316_151318.jpg",
+        video_path: "alarm_records/cam0/alarm_20260316_151318.mp4",
+        target_count: 2,
+        boxes: [[100, 200, 300, 400]],
+        duration: 2.389173746109009
       },
       {
         camera_id: 1,
         camera_name: "Camera 1",
         timestamp: "2026-03-16T14:45:32.123456",
-        image_Path: "https://modao.cc/agent-py/media/generated_images/2026-03-11/007de72671174ba08a50a3e95d913e0a.jpg",
-        video_Path: "http://192.168.137.189:8000/alarms/video/cam0/alarm_20260316_144532.mp4",
-        detections: 1,
-        duration: 1.876543219876543,
-        message: "摄像头 Camera 1 检测到可疑行为，目标数: 1"
+        image_path: "alarm_records/cam0/alarm_20260316_144532.jpg",
+        video_path: "alarm_records/cam0/alarm_20260316_144532.mp4",
+        target_count: 1,
+        boxes: [[150, 250, 350, 450]],
+        duration: 1.876543219876543
       },
       {
         camera_id: 2,
         camera_name: "Camera 2",
         timestamp: "2026-03-16T13:22:45.678901",
-        image_Path: "https://modao.cc/agent-py/media/generated_images/2026-03-11/b869bc5d045c4b1198492e07670dd51a.jpg",
-        video_Path: "http://192.168.137.189:8000/alarms/video/cam1/alarm_20260316_132245.mp4",
-        detections: 3,
-        duration: 3.141592653589793,
-        message: "摄像头 Camera 2 检测到多人聚集，目标数: 3"
+        image_path: "alarm_records/cam1/alarm_20260316_132245.jpg",
+        video_path: "alarm_records/cam1/alarm_20260316_132245.mp4",
+        target_count: 3,
+        boxes: [[100, 200, 300, 400], [150, 250, 350, 450], [200, 300, 400, 500]],
+        duration: 3.141592653589793
       },
       {
         camera_id: 3,
         camera_name: "Camera 3",
         timestamp: "2026-03-16T12:15:30.123456",
-        image_Path: "https://modao.cc/agent-py/media/generated_images/2026-03-11/d29de83f31844cbe8db66a5d835251a1.jpg",
-        video_Path: "http://192.168.137.189:8000/alarms/video/cam2/alarm_20260316_121530.mp4",
-        detections: 1,
-        duration: 1.987654321098765,
-        message: "摄像头 Camera 3 检测到物品遗留，目标数: 1"
+        image_path: "alarm_records/cam2/alarm_20260316_121530.jpg",
+        video_path: "alarm_records/cam2/alarm_20260316_121530.mp4",
+        target_count: 1,
+        boxes: [[120, 220, 320, 420]],
+        duration: 1.987654321098765
       },
       {
         camera_id: 1,
         camera_name: "Camera 1",
         timestamp: "2026-03-16T11:08:15.678901",
-        image_Path: "https://modao.cc/agent-py/media/generated_images/2026-03-11/a28bdb08a9884c8b83311e701293d84e.jpg",
-        video_Path: "http://192.168.137.189:8000/alarms/video/cam0/alarm_20260316_110815.mp4",
-        detections: 2,
-        duration: 2.765432109876543,
-        message: "摄像头 Camera 1 检测到异常移动，目标数: 2"
+        image_path: "alarm_records/cam0/alarm_20260316_110815.jpg",
+        video_path: "alarm_records/cam0/alarm_20260316_110815.mp4",
+        target_count: 2,
+        boxes: [[90, 190, 290, 390], [160, 260, 360, 460]],
+        duration: 2.765432109876543
       },
       {
         camera_id: 2,
         camera_name: "Camera 2",
         timestamp: "2026-03-16T10:30:45.123456",
-        image_Path: "https://modao.cc/agent-py/media/generated_images/2026-03-11/7d8dc3106c474e33879649227a4d9a25.jpg",
-        video_Path: "http://192.168.137.189:8000/alarms/video/cam1/alarm_20260316_103045.mp4",
-        detections: 1,
-        duration: 1.543210987654321,
-        message: "摄像头 Camera 2 检测到人员徘徊，目标数: 1"
+        image_path: "alarm_records/cam1/alarm_20260316_103045.jpg",
+        video_path: "alarm_records/cam1/alarm_20260316_103045.mp4",
+        target_count: 1,
+        boxes: [[110, 210, 310, 410]],
+        duration: 1.543210987654321
       },
       {
         camera_id: 3,
         camera_name: "Camera 3",
         timestamp: "2026-03-16T09:20:15.678901",
-        image_Path: "https://modao.cc/agent-py/media/generated_images/2026-03-11/d160d15568a44b999041d56c668fa871.jpg",
-        video_Path: "http://192.168.137.189:8000/alarms/video/cam2/alarm_20260316_092015.mp4",
-        detections: 4,
-        duration: 4.321098765432109,
-        message: "摄像头 Camera 3 检测到人群拥挤，目标数: 4"
+        image_path: "alarm_records/cam2/alarm_20260316_092015.jpg",
+        video_path: "alarm_records/cam2/alarm_20260316_092015.mp4",
+        target_count: 4,
+        boxes: [[80, 180, 280, 380], [130, 230, 330, 430], [180, 280, 380, 480], [230, 330, 430, 530]],
+        duration: 4.321098765432109
       },
       {
         camera_id: 1,
         camera_name: "Camera 1",
         timestamp: "2026-03-16T08:15:30.123456",
-        image_Path: "https://modao.cc/agent-py/media/generated_images/2026-03-11/0ec445e031ff489b859e440782f50047.jpg",
-        video_Path: "http://192.168.137.189:8000/alarms/video/cam0/alarm_20260316_081530.mp4",
-        detections: 1,
-        duration: 1.234567890123456,
-        message: "摄像头 Camera 1 检测到可疑包裹，目标数: 1"
+        image_path: "alarm_records/cam0/alarm_20260316_081530.jpg",
+        video_path: "alarm_records/cam0/alarm_20260316_081530.mp4",
+        target_count: 1,
+        boxes: [[140, 240, 340, 440]],
+        duration: 1.234567890123456
       },
       {
         camera_id: 2,
         camera_name: "Camera 2",
         timestamp: "2026-03-16T07:45:15.678901",
-        image_Path: "https://modao.cc/agent-py/media/generated_images/2026-03-11/32be959368a94e12a96f1f82bde661d5.jpg",
-        video_Path: "http://192.168.137.189:8000/alarms/video/cam1/alarm_20260316_074515.mp4",
-        detections: 2,
-        duration: 2.654321098765432,
-        message: "摄像头 Camera 2 检测到未授权进入，目标数: 2"
+        image_path: "alarm_records/cam1/alarm_20260316_074515.jpg",
+        video_path: "alarm_records/cam1/alarm_20260316_074515.mp4",
+        target_count: 2,
+        boxes: [[105, 205, 305, 405], [155, 255, 355, 455]],
+        duration: 2.654321098765432
       },
       {
         camera_id: 3,
         camera_name: "Camera 3",
         timestamp: "2026-03-16T06:30:45.123456",
-        image_Path: "https://modao.cc/agent-py/media/generated_images/2026-03-11/007de72671174ba08a50a3e95d913e0a.jpg",
-        video_Path: "http://192.168.137.189:8000/alarms/video/cam2/alarm_20260316_063045.mp4",
-        detections: 1,
-        duration: 1.876543210987654,
-        message: "摄像头 Camera 3 检测到异常行为，目标数: 1"
+        image_path: "alarm_records/cam2/alarm_20260316_063045.jpg",
+        video_path: "alarm_records/cam2/alarm_20260316_063045.mp4",
+        target_count: 1,
+        boxes: [[125, 225, 325, 425]],
+        duration: 1.876543210987654
       }
     ];
   } finally {
@@ -223,6 +224,41 @@ function formatTime(timestamp) {
   });
 }
 
+// 生成完整的图片URL
+function getImageUrl(imagePath) {
+  if (!imagePath) {
+    return 'https://modao.cc/agent/placeholder.svg';
+  }
+  // 检查是否已经是完整URL
+  if (imagePath.startsWith('http://') || imagePath.startsWith('https://')) {
+    return imagePath;
+  }
+  // 生成完整URL
+  return `http://192.168.137.189:8000/${imagePath}`;
+}
+
+// 生成完整的视频URL
+function getVideoUrl(videoPath) {
+  if (!videoPath) {
+    return '#';
+  }
+  // 检查是否已经是完整URL
+  if (videoPath.startsWith('http://') || videoPath.startsWith('https://')) {
+    return videoPath;
+  }
+  // 生成完整URL
+  return `http://192.168.137.189:8000/${videoPath}`;
+}
+
+// 生成告警消息
+function getAlarmMessage(alarm) {
+  if (alarm.message) {
+    return alarm.message;
+  }
+  // 根据API返回的数据生成消息
+  return `摄像头 ${alarm.camera_name} 检测到异常，目标数: ${alarm.target_count}`;
+}
+
 // 播放视频
 function playVideo(videoPath) {
   // 打开视频播放窗口
@@ -240,101 +276,101 @@ onMounted(() => {
       camera_id: 1,
       camera_name: "Camera 1",
       timestamp: "2026-03-16T15:13:18.516003",
-      image_Path: "https://modao.cc/agent-py/media/generated_images/2026-03-11/2f416808301a443f8b9e3aea67b97868.jpg",
-      video_Path: "http://192.168.137.189:8000/alarms/video/cam0/alarm_20260316_151318.mp4",
-      detections: 2,
-      duration: 2.389173746109009,
-      message: "摄像头 Camera 1 检测到入侵，目标数: 2"
+      image_path: "alarm_records/cam0/alarm_20260316_151318.jpg",
+      video_path: "alarm_records/cam0/alarm_20260316_151318.mp4",
+      target_count: 2,
+      boxes: [[100, 200, 300, 400]],
+      duration: 2.389173746109009
     },
     {
       camera_id: 1,
       camera_name: "Camera 1",
       timestamp: "2026-03-16T14:45:32.123456",
-      image_Path: "https://modao.cc/agent-py/media/generated_images/2026-03-11/007de72671174ba08a50a3e95d913e0a.jpg",
-      video_Path: "http://192.168.137.189:8000/alarms/video/cam0/alarm_20260316_144532.mp4",
-      detections: 1,
-      duration: 1.876543219876543,
-      message: "摄像头 Camera 1 检测到可疑行为，目标数: 1"
+      image_path: "alarm_records/cam0/alarm_20260316_144532.jpg",
+      video_path: "alarm_records/cam0/alarm_20260316_144532.mp4",
+      target_count: 1,
+      boxes: [[150, 250, 350, 450]],
+      duration: 1.876543219876543
     },
     {
       camera_id: 2,
       camera_name: "Camera 2",
       timestamp: "2026-03-16T13:22:45.678901",
-      image_Path: "https://modao.cc/agent-py/media/generated_images/2026-03-11/b869bc5d045c4b1198492e07670dd51a.jpg",
-      video_Path: "http://192.168.137.189:8000/alarms/video/cam1/alarm_20260316_132245.mp4",
-      detections: 3,
-      duration: 3.141592653589793,
-      message: "摄像头 Camera 2 检测到多人聚集，目标数: 3"
+      image_path: "alarm_records/cam1/alarm_20260316_132245.jpg",
+      video_path: "alarm_records/cam1/alarm_20260316_132245.mp4",
+      target_count: 3,
+      boxes: [[100, 200, 300, 400], [150, 250, 350, 450], [200, 300, 400, 500]],
+      duration: 3.141592653589793
     },
     {
       camera_id: 3,
       camera_name: "Camera 3",
       timestamp: "2026-03-16T12:15:30.123456",
-      image_Path: "https://modao.cc/agent-py/media/generated_images/2026-03-11/d29de83f31844cbe8db66a5d835251a1.jpg",
-      video_Path: "http://192.168.137.189:8000/alarms/video/cam2/alarm_20260316_121530.mp4",
-      detections: 1,
-      duration: 1.987654321098765,
-      message: "摄像头 Camera 3 检测到物品遗留，目标数: 1"
+      image_path: "alarm_records/cam2/alarm_20260316_121530.jpg",
+      video_path: "alarm_records/cam2/alarm_20260316_121530.mp4",
+      target_count: 1,
+      boxes: [[120, 220, 320, 420]],
+      duration: 1.987654321098765
     },
     {
       camera_id: 1,
       camera_name: "Camera 1",
       timestamp: "2026-03-16T11:08:15.678901",
-      image_Path: "https://modao.cc/agent-py/media/generated_images/2026-03-11/a28bdb08a9884c8b83311e701293d84e.jpg",
-      video_Path: "http://192.168.137.189:8000/alarms/video/cam0/alarm_20260316_110815.mp4",
-      detections: 2,
-      duration: 2.765432109876543,
-      message: "摄像头 Camera 1 检测到异常移动，目标数: 2"
+      image_path: "alarm_records/cam0/alarm_20260316_110815.jpg",
+      video_path: "alarm_records/cam0/alarm_20260316_110815.mp4",
+      target_count: 2,
+      boxes: [[90, 190, 290, 390], [160, 260, 360, 460]],
+      duration: 2.765432109876543
     },
     {
       camera_id: 2,
       camera_name: "Camera 2",
       timestamp: "2026-03-16T10:30:45.123456",
-      image_Path: "https://modao.cc/agent-py/media/generated_images/2026-03-11/7d8dc3106c474e33879649227a4d9a25.jpg",
-      video_Path: "http://192.168.137.189:8000/alarms/video/cam1/alarm_20260316_103045.mp4",
-      detections: 1,
-      duration: 1.543210987654321,
-      message: "摄像头 Camera 2 检测到人员徘徊，目标数: 1"
+      image_path: "alarm_records/cam1/alarm_20260316_103045.jpg",
+      video_path: "alarm_records/cam1/alarm_20260316_103045.mp4",
+      target_count: 1,
+      boxes: [[110, 210, 310, 410]],
+      duration: 1.543210987654321
     },
     {
       camera_id: 3,
       camera_name: "Camera 3",
       timestamp: "2026-03-16T09:20:15.678901",
-      image_Path: "https://modao.cc/agent-py/media/generated_images/2026-03-11/d160d15568a44b999041d56c668fa871.jpg",
-      video_Path: "http://192.168.137.189:8000/alarms/video/cam2/alarm_20260316_092015.mp4",
-      detections: 4,
-      duration: 4.321098765432109,
-      message: "摄像头 Camera 3 检测到人群拥挤，目标数: 4"
+      image_path: "alarm_records/cam2/alarm_20260316_092015.jpg",
+      video_path: "alarm_records/cam2/alarm_20260316_092015.mp4",
+      target_count: 4,
+      boxes: [[80, 180, 280, 380], [130, 230, 330, 430], [180, 280, 380, 480], [230, 330, 430, 530]],
+      duration: 4.321098765432109
     },
     {
       camera_id: 1,
       camera_name: "Camera 1",
       timestamp: "2026-03-16T08:15:30.123456",
-      image_Path: "https://modao.cc/agent-py/media/generated_images/2026-03-11/0ec445e031ff489b859e440782f50047.jpg",
-      video_Path: "http://192.168.137.189:8000/alarms/video/cam0/alarm_20260316_081530.mp4",
-      detections: 1,
-      duration: 1.234567890123456,
-      message: "摄像头 Camera 1 检测到可疑包裹，目标数: 1"
+      image_path: "alarm_records/cam0/alarm_20260316_081530.jpg",
+      video_path: "alarm_records/cam0/alarm_20260316_081530.mp4",
+      target_count: 1,
+      boxes: [[140, 240, 340, 440]],
+      duration: 1.234567890123456
     },
     {
       camera_id: 2,
       camera_name: "Camera 2",
       timestamp: "2026-03-16T07:45:15.678901",
-      image_Path: "https://modao.cc/agent-py/media/generated_images/2026-03-11/32be959368a94e12a96f1f82bde661d5.jpg",
-      video_Path: "http://192.168.137.189:8000/alarms/video/cam1/alarm_20260316_074515.mp4",
-      detections: 2,
-      duration: 2.654321098765432,
-      message: "摄像头 Camera 2 检测到未授权进入，目标数: 2"
+      image_path: "alarm_records/cam1/alarm_20260316_074515.jpg",
+      video_path: "alarm_records/cam1/alarm_20260316_074515.mp4",
+      target_count: 2,
+      boxes: [[105, 205, 305, 405], [155, 255, 355, 455]],
+      duration: 2.654321098765432
     },
     {
       camera_id: 3,
       camera_name: "Camera 3",
       timestamp: "2026-03-16T06:30:45.123456",
-      image_Path: "https://modao.cc/agent-py/media/generated_images/2026-03-11/007de72671174ba08a50a3e95d913e0a.jpg",
-      video_Path: "http://192.168.137.189:8000/alarms/video/cam2/alarm_20260316_063045.mp4",
-      detections: 1,
-      duration: 1.876543210987654,
-      message: "摄像头 Camera 3 检测到异常行为，目标数: 1"
+      image_path: "alarm_records/cam2/alarm_20260316_063045.jpg",
+      video_path: "alarm_records/cam2/alarm_20260316_063045.mp4",
+      target_count: 1,
+      boxes: [[125, 225, 325, 425]],
+      duration: 1.876543210987654
     }
   ];
   
