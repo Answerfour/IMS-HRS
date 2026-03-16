@@ -150,6 +150,33 @@ function playVideo(videoPath) {
 
 // 组件挂载时获取数据
 onMounted(() => {
+  // 首先显示模拟数据，确保界面不会空白
+  alarms.value = [
+    {
+      camera_id: 1,
+      camera_name: "Camera 1",
+      timestamp: "2026-03-16T15:13:18.516003",
+      image_Path: "https://modao.cc/agent-py/media/generated_images/2026-03-11/2f416808301a443f8b9e3aea67b97868.jpg",
+      video_Path: "http://192.168.137.189:8000/alarms/video/cam0/alarm_20260316_151318.mp4",
+      detections: 2,
+      duration: 2.389173746109009,
+      message: "摄像头 Camera 1 检测到入侵，目标数: 2"
+    },
+    {
+      camera_id: 1,
+      camera_name: "Camera 1",
+      timestamp: "2026-03-16T14:45:32.123456",
+      image_Path: "https://modao.cc/agent-py/media/generated_images/2026-03-11/007de72671174ba08a50a3e95d913e0a.jpg",
+      video_Path: "http://192.168.137.189:8000/alarms/video/cam0/alarm_20260316_144532.mp4",
+      detections: 1,
+      duration: 1.876543219876543,
+      message: "摄像头 Camera 1 检测到可疑行为，目标数: 1"
+    }
+  ];
+  isLoading.value = false;
+  hasError.value = false;
+  
+  // 然后尝试从API获取数据
   fetchAlarms();
   
   // 每30秒自动刷新一次
