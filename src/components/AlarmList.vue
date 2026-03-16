@@ -8,54 +8,50 @@
       <span v-if="config.live" class="text-[10px] font-mono text-red-400">LIVE STREAMS</span>
     </div>
     <div class="flex-1 overflow-y-auto alarm-list space-y-3 pr-1">
-      <div v-for="alarm in config.items" :key="alarm.id" class="alarm-item">
-        <div class="absolute top-0 right-0 p-1" :class="alarm.level === 'error' ? 'bg-red-600' : 'bg-amber-600'">
-          <span class="text-[8px] font-bold text-white uppercase tracking-tighter">
-            {{ alarm.level === 'error' ? '严重告警' : '普通预警' }}
-          </span>
-        </div>
-        <div class="flex items-start gap-3">
-          <div class="w-10 h-10 bg-slate-800 rounded flex flex-none overflow-hidden">
-            <img :alt="alarm.type" class="object-cover w-full h-full" :src="alarm.image"/>
-          </div>
-          <div class="flex-1">
-            <p class="text-[11px] font-bold" :class="alarm.level === 'error' ? 'text-red-400' : 'text-amber-400'">
-              {{ alarm.type }}
-            </p>
-            <p v-if="alarm.area" class="text-[10px] text-slate-400 mt-1">区域: {{ alarm.area }}</p>
-            <p v-if="alarm.device" class="text-[10px] text-slate-400 mt-1">设备: {{ alarm.device }}</p>
-            <p v-if="alarm.threshold" class="text-[10px] text-slate-400 mt-1">{{ alarm.threshold }}</p>
-            <p class="text-[10px] text-slate-500 font-mono mt-0.5">{{ alarm.time }}</p>
-          </div>
-        </div>
-        <div v-if="alarm.device" class="mt-2 flex justify-end gap-2">
-          <button class="btn">即刻处置</button>
-          <button class="btn btn-primary">查看录像</button>
+      <!-- 加载状态 -->
+      <div v-if="isLoading" class="flex items-center justify-center h-40">
+        <div class="w-8 h-8 border-4 border-red-500 border-t-transparent rounded-full animate-spin"></div>
+      </div>
+      
+      <!-- 错误提示 -->
+      <div v-else-if="hasError" class="flex items-center justify-center h-40">
+        <div class="text-center">
+          <span class="iconify text-3xl text-red-500 mb-2" data-icon="material-symbols:error-outline"></span>
+          <p class="text-sm text-white">加载告警信息失败</p>
+          <button @click="fetchAlarms" class="mt-2 text-xs text-cyan-400 hover:text-cyan-300">重试</button>
         </div>
       </div>
-      <div v-for="alarm in config.specialAlarms" :key="alarm.id" class="alarm-item">
-        <div class="absolute top-0 right-0 p-1" :class="alarm.level === 'error' ? 'bg-red-600' : 'bg-amber-600'">
-          <span class="text-[8px] font-bold text-white uppercase tracking-tighter">
-            {{ alarm.level === 'error' ? '严重告警' : '普通预警' }}
-          </span>
-        </div>
-        <div class="flex items-start gap-3">
-          <div class="w-10 h-10 bg-slate-800 rounded flex flex-none overflow-hidden">
-            <img :alt="alarm.type" class="object-cover w-full h-full" :src="alarm.image"/>
+      
+      <!-- 告警列表 -->
+      <div v-else>
+        <div v-for="alarm in alarms" :key="alarm.timestamp" class="alarm-item">
+          <div class="absolute top-0 right-0 p-1 bg-red-600">
+            <span class="text-[8px] font-bold text-white uppercase tracking-tighter">
+              严重告警
+            </span>
           </div>
-          <div class="flex-1">
-            <p class="text-[11px] font-bold" :class="alarm.level === 'error' ? 'text-red-400' : 'text-amber-400'">
-              {{ alarm.type }}
-            </p>
-            <p v-if="alarm.area" class="text-[10px] text-slate-400 mt-1">区域: {{ alarm.area }}</p>
-            <p v-if="alarm.device" class="text-[10px] text-slate-400 mt-1">设备: {{ alarm.device }}</p>
-            <p v-if="alarm.threshold" class="text-[10px] text-slate-400 mt-1">{{ alarm.threshold }}</p>
-            <p class="text-[10px] text-slate-500 font-mono mt-0.5">{{ alarm.time }}</p>
+          <div class="flex items-start gap-3">
+            <div class="w-10 h-10 bg-slate-800 rounded flex flex-none overflow-hidden">
+              <img :alt="alarm.message" class="object-cover w-full h-full" :src="alarm.image_Path"/>
+            </div>
+            <div class="flex-1">
+              <p class="text-[11px] font-bold text-red-400">
+                {{ alarm.message }}
+              </p>
+              <p class="text-[10px] text-slate-400 mt-1">设备: {{ alarm.camera_name }}</p>
+              <p class="text-[10px] text-slate-400 mt-1">检测目标数: {{ alarm.detections }}</p>
+              <p class="text-[10px] text-slate-500 font-mono mt-0.5">{{ formatTime(alarm.timestamp) }}</p>
+            </div>
+          </div>
+          <div class="mt-2 flex justify-end gap-2">
+            <button class="btn">即刻处置</button>
+            <button class="btn btn-primary" @click="playVideo(alarm.video_Path)">查看录像</button>
           </div>
         </div>
-        <div v-if="alarm.device" class="mt-2 flex justify-end gap-2">
-          <button class="btn">即刻处置</button>
-          <button class="btn btn-primary">查看录像</button>
+        
+        <!-- 无告警提示 -->
+        <div v-if="alarms.length === 0" class="flex items-center justify-center h-40">
+          <p class="text-sm text-slate-500">暂无告警信息</p>
         </div>
       </div>
     </div>
@@ -63,74 +59,70 @@
 </template>
 
 <script setup>
+import { ref, onMounted } from 'vue';
+
 const props = defineProps({
   config: {
     type: Object,
     default: () => ({
       title: '实时视频告警流水',
-      live: true,
-      items: [
-        {
-          id: 1,
-          type: '紧急求助按钮',
-          level: 'warning',
-          area: 'CAM_05',
-          time: '16:55:15',
-          image: 'https://modao.cc/agent/placeholder.svg'
-        },
-        {
-          id: 2,
-          type: '非许可闯入',
-          level: 'error',
-          area: 'CAM_08',
-          time: '16:55:07',
-          image: 'https://modao.cc/agent/placeholder.svg'
-        },
-        {
-          id: 3,
-          type: '弃置物告警',
-          level: 'error',
-          area: 'CAM_08',
-          time: '16:54:59',
-          image: 'https://modao.cc/agent/placeholder.svg'
-        },
-        {
-          id: 4,
-          type: '紧急求助按钮',
-          level: 'error',
-          area: 'CAM_09',
-          time: '16:54:51',
-          image: 'https://modao.cc/agent/placeholder.svg'
-        },
-        {
-          id: 5,
-          type: '弃置物告警',
-          level: 'warning',
-          area: 'CAM_05',
-          time: '16:54:43',
-          image: 'https://modao.cc/agent/placeholder.svg'
-        }
-      ],
-      specialAlarms: [
-        {
-          id: 101,
-          type: '候车站台 A 区域入侵告警',
-          level: 'error',
-          device: 'CAM_032-PTZ',
-          time: '2026-03-11 10:14:22',
-          image: 'https://modao.cc/agent-py/media/generated_images/2026-03-11/2f416808301a443f8b9e3aea67b97868.jpg'
-        },
-        {
-          id: 102,
-          type: '售票大厅人流过载预警',
-          level: 'warning',
-          threshold: '密度阈值: >85% (探测 92%)',
-          time: '2026-03-11 10:12:05',
-          image: 'https://modao.cc/agent-py/media/generated_images/2026-03-11/2f416808301a443f8b9e3aea67b97868.jpg'
-        }
-      ]
+      live: true
     })
   }
+});
+
+const alarms = ref([]);
+const isLoading = ref(true);
+const hasError = ref(false);
+
+// 从API获取告警信息
+async function fetchAlarms() {
+  isLoading.value = true;
+  hasError.value = false;
+  
+  try {
+    const response = await fetch('http://192.168.137.189:8000/alarms?limit=5&camera_id=1');
+    
+    if (!response.ok) {
+      throw new Error('网络响应错误');
+    }
+    
+    const data = await response.json();
+    // 假设API返回的是包含多个告警对象的数组
+    alarms.value = Array.isArray(data) ? data : [data];
+  } catch (error) {
+    console.error('获取告警信息失败:', error);
+    hasError.value = true;
+  } finally {
+    isLoading.value = false;
+  }
+}
+
+// 格式化时间戳
+function formatTime(timestamp) {
+  const date = new Date(timestamp);
+  return date.toLocaleString('zh-CN', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit'
+  });
+}
+
+// 播放视频
+function playVideo(videoPath) {
+  // 打开视频播放窗口
+  window.open(videoPath, '_blank');
+}
+
+// 组件挂载时获取数据
+onMounted(() => {
+  fetchAlarms();
+  
+  // 每30秒自动刷新一次
+  setInterval(fetchAlarms, 30000);
 });
 </script>
 
