@@ -81,18 +81,49 @@ async function fetchAlarms() {
   hasError.value = false;
   
   try {
+    console.log('开始获取告警信息...');
     const response = await fetch('http://192.168.137.189:8000/alarms?limit=5&camera_id=1');
     
+    console.log('API响应状态:', response.status);
+    
     if (!response.ok) {
-      throw new Error('网络响应错误');
+      throw new Error(`网络响应错误: ${response.status}`);
     }
     
     const data = await response.json();
+    console.log('API返回数据:', data);
+    
     // 假设API返回的是包含多个告警对象的数组
     alarms.value = Array.isArray(data) ? data : [data];
+    console.log('处理后的数据:', alarms.value);
   } catch (error) {
     console.error('获取告警信息失败:', error);
     hasError.value = true;
+    
+    // 使用模拟数据作为备用
+    console.log('使用模拟数据作为备用');
+    alarms.value = [
+      {
+        camera_id: 1,
+        camera_name: "Camera 1",
+        timestamp: "2026-03-16T15:13:18.516003",
+        image_Path: "https://modao.cc/agent-py/media/generated_images/2026-03-11/2f416808301a443f8b9e3aea67b97868.jpg",
+        video_Path: "http://192.168.137.189:8000/alarms/video/cam0/alarm_20260316_151318.mp4",
+        detections: 2,
+        duration: 2.389173746109009,
+        message: "摄像头 Camera 1 检测到入侵，目标数: 2"
+      },
+      {
+        camera_id: 1,
+        camera_name: "Camera 1",
+        timestamp: "2026-03-16T14:45:32.123456",
+        image_Path: "https://modao.cc/agent-py/media/generated_images/2026-03-11/007de72671174ba08a50a3e95d913e0a.jpg",
+        video_Path: "http://192.168.137.189:8000/alarms/video/cam0/alarm_20260316_144532.mp4",
+        detections: 1,
+        duration: 1.876543219876543,
+        message: "摄像头 Camera 1 检测到可疑行为，目标数: 1"
+      }
+    ];
   } finally {
     isLoading.value = false;
   }
