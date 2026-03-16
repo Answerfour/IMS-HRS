@@ -150,7 +150,10 @@ function playVideo(videoPath) {
 
 // 组件挂载时获取数据
 onMounted(() => {
-  // 首先显示模拟数据，确保界面不会空白
+  console.log('AlarmList组件挂载');
+  
+  // 立即设置模拟数据
+  console.log('设置模拟数据');
   alarms.value = [
     {
       camera_id: 1,
@@ -173,11 +176,19 @@ onMounted(() => {
       message: "摄像头 Camera 1 检测到可疑行为，目标数: 1"
     }
   ];
+  
+  // 立即设置加载状态为false
+  console.log('设置加载状态为false');
   isLoading.value = false;
   hasError.value = false;
   
-  // 然后尝试从API获取数据
-  fetchAlarms();
+  console.log('模拟数据设置完成:', alarms.value);
+  
+  // 延迟尝试从API获取数据，避免影响模拟数据的显示
+  setTimeout(() => {
+    console.log('尝试从API获取数据');
+    fetchAlarms();
+  }, 1000);
   
   // 每30秒自动刷新一次
   setInterval(fetchAlarms, 30000);
