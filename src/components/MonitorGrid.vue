@@ -25,7 +25,15 @@
             </div>
           </template>
           <template v-else>
-            <img :alt="camera.name" class="w-full h-full object-cover opacity-70" :src="camera.image"/>
+            <template v-if="camera.id === 1">
+              <video class="w-full h-full object-cover opacity-70" autoplay muted playsinline>
+                <source :src="camera.stream" type="rtmp/mp4" />
+                您的浏览器不支持视频播放
+              </video>
+            </template>
+            <template v-else>
+              <img :alt="camera.name" class="w-full h-full object-cover opacity-70" :src="camera.image"/>
+            </template>
             <div v-if="camera.detection" class="absolute top-1/4 left-1/3 w-20 h-40 border-2 border-cyan-500/60 box-content">
               <span class="absolute -top-5 left-0 text-[10px] bg-cyan-500/60 text-white px-1 font-mono">
                 {{ camera.detection.type.toUpperCase() }} {{ camera.detection.confidence.toFixed(2) }}
@@ -66,6 +74,7 @@ const props = defineProps({
           id: 1,
           name: 'CAM_01 进站大厅 A',
           status: 'recording',
+          stream: 'rtmp://192.168.137.189/live/cam1',
           image: 'https://modao.cc/agent-py/media/generated_images/2026-03-11/32be959368a94e12a96f1f82bde661d5.jpg',
           detection: {
             type: 'person',
