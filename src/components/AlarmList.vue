@@ -82,7 +82,8 @@ async function fetchAlarms() {
   
   try {
     console.log('开始获取告警信息...');
-    const response = await fetch('http://192.168.137.189:8000/alarms?limit=5&camera_id=1');
+    // 修改为获取最近10条报警信息
+    const response = await fetch('http://192.168.137.189:8000/alarms?limit=10');
     
     console.log('API响应状态:', response.status);
     
@@ -100,7 +101,7 @@ async function fetchAlarms() {
     console.error('获取告警信息失败:', error);
     hasError.value = true;
     
-    // 使用模拟数据作为备用
+    // 使用模拟数据作为备用，增加到10条
     console.log('使用模拟数据作为备用');
     alarms.value = [
       {
@@ -122,6 +123,86 @@ async function fetchAlarms() {
         detections: 1,
         duration: 1.876543219876543,
         message: "摄像头 Camera 1 检测到可疑行为，目标数: 1"
+      },
+      {
+        camera_id: 2,
+        camera_name: "Camera 2",
+        timestamp: "2026-03-16T13:22:45.678901",
+        image_Path: "https://modao.cc/agent-py/media/generated_images/2026-03-11/b869bc5d045c4b1198492e07670dd51a.jpg",
+        video_Path: "http://192.168.137.189:8000/alarms/video/cam1/alarm_20260316_132245.mp4",
+        detections: 3,
+        duration: 3.141592653589793,
+        message: "摄像头 Camera 2 检测到多人聚集，目标数: 3"
+      },
+      {
+        camera_id: 3,
+        camera_name: "Camera 3",
+        timestamp: "2026-03-16T12:15:30.123456",
+        image_Path: "https://modao.cc/agent-py/media/generated_images/2026-03-11/d29de83f31844cbe8db66a5d835251a1.jpg",
+        video_Path: "http://192.168.137.189:8000/alarms/video/cam2/alarm_20260316_121530.mp4",
+        detections: 1,
+        duration: 1.987654321098765,
+        message: "摄像头 Camera 3 检测到物品遗留，目标数: 1"
+      },
+      {
+        camera_id: 1,
+        camera_name: "Camera 1",
+        timestamp: "2026-03-16T11:08:15.678901",
+        image_Path: "https://modao.cc/agent-py/media/generated_images/2026-03-11/a28bdb08a9884c8b83311e701293d84e.jpg",
+        video_Path: "http://192.168.137.189:8000/alarms/video/cam0/alarm_20260316_110815.mp4",
+        detections: 2,
+        duration: 2.765432109876543,
+        message: "摄像头 Camera 1 检测到异常移动，目标数: 2"
+      },
+      {
+        camera_id: 2,
+        camera_name: "Camera 2",
+        timestamp: "2026-03-16T10:30:45.123456",
+        image_Path: "https://modao.cc/agent-py/media/generated_images/2026-03-11/7d8dc3106c474e33879649227a4d9a25.jpg",
+        video_Path: "http://192.168.137.189:8000/alarms/video/cam1/alarm_20260316_103045.mp4",
+        detections: 1,
+        duration: 1.543210987654321,
+        message: "摄像头 Camera 2 检测到人员徘徊，目标数: 1"
+      },
+      {
+        camera_id: 3,
+        camera_name: "Camera 3",
+        timestamp: "2026-03-16T09:20:15.678901",
+        image_Path: "https://modao.cc/agent-py/media/generated_images/2026-03-11/d160d15568a44b999041d56c668fa871.jpg",
+        video_Path: "http://192.168.137.189:8000/alarms/video/cam2/alarm_20260316_092015.mp4",
+        detections: 4,
+        duration: 4.321098765432109,
+        message: "摄像头 Camera 3 检测到人群拥挤，目标数: 4"
+      },
+      {
+        camera_id: 1,
+        camera_name: "Camera 1",
+        timestamp: "2026-03-16T08:15:30.123456",
+        image_Path: "https://modao.cc/agent-py/media/generated_images/2026-03-11/0ec445e031ff489b859e440782f50047.jpg",
+        video_Path: "http://192.168.137.189:8000/alarms/video/cam0/alarm_20260316_081530.mp4",
+        detections: 1,
+        duration: 1.234567890123456,
+        message: "摄像头 Camera 1 检测到可疑包裹，目标数: 1"
+      },
+      {
+        camera_id: 2,
+        camera_name: "Camera 2",
+        timestamp: "2026-03-16T07:45:15.678901",
+        image_Path: "https://modao.cc/agent-py/media/generated_images/2026-03-11/32be959368a94e12a96f1f82bde661d5.jpg",
+        video_Path: "http://192.168.137.189:8000/alarms/video/cam1/alarm_20260316_074515.mp4",
+        detections: 2,
+        duration: 2.654321098765432,
+        message: "摄像头 Camera 2 检测到未授权进入，目标数: 2"
+      },
+      {
+        camera_id: 3,
+        camera_name: "Camera 3",
+        timestamp: "2026-03-16T06:30:45.123456",
+        image_Path: "https://modao.cc/agent-py/media/generated_images/2026-03-11/007de72671174ba08a50a3e95d913e0a.jpg",
+        video_Path: "http://192.168.137.189:8000/alarms/video/cam2/alarm_20260316_063045.mp4",
+        detections: 1,
+        duration: 1.876543210987654,
+        message: "摄像头 Camera 3 检测到异常行为，目标数: 1"
       }
     ];
   } finally {
@@ -152,7 +233,7 @@ function playVideo(videoPath) {
 onMounted(() => {
   console.log('AlarmList组件挂载');
   
-  // 立即设置模拟数据
+  // 立即设置模拟数据，包含10条报警信息
   console.log('设置模拟数据');
   alarms.value = [
     {
@@ -174,6 +255,86 @@ onMounted(() => {
       detections: 1,
       duration: 1.876543219876543,
       message: "摄像头 Camera 1 检测到可疑行为，目标数: 1"
+    },
+    {
+      camera_id: 2,
+      camera_name: "Camera 2",
+      timestamp: "2026-03-16T13:22:45.678901",
+      image_Path: "https://modao.cc/agent-py/media/generated_images/2026-03-11/b869bc5d045c4b1198492e07670dd51a.jpg",
+      video_Path: "http://192.168.137.189:8000/alarms/video/cam1/alarm_20260316_132245.mp4",
+      detections: 3,
+      duration: 3.141592653589793,
+      message: "摄像头 Camera 2 检测到多人聚集，目标数: 3"
+    },
+    {
+      camera_id: 3,
+      camera_name: "Camera 3",
+      timestamp: "2026-03-16T12:15:30.123456",
+      image_Path: "https://modao.cc/agent-py/media/generated_images/2026-03-11/d29de83f31844cbe8db66a5d835251a1.jpg",
+      video_Path: "http://192.168.137.189:8000/alarms/video/cam2/alarm_20260316_121530.mp4",
+      detections: 1,
+      duration: 1.987654321098765,
+      message: "摄像头 Camera 3 检测到物品遗留，目标数: 1"
+    },
+    {
+      camera_id: 1,
+      camera_name: "Camera 1",
+      timestamp: "2026-03-16T11:08:15.678901",
+      image_Path: "https://modao.cc/agent-py/media/generated_images/2026-03-11/a28bdb08a9884c8b83311e701293d84e.jpg",
+      video_Path: "http://192.168.137.189:8000/alarms/video/cam0/alarm_20260316_110815.mp4",
+      detections: 2,
+      duration: 2.765432109876543,
+      message: "摄像头 Camera 1 检测到异常移动，目标数: 2"
+    },
+    {
+      camera_id: 2,
+      camera_name: "Camera 2",
+      timestamp: "2026-03-16T10:30:45.123456",
+      image_Path: "https://modao.cc/agent-py/media/generated_images/2026-03-11/7d8dc3106c474e33879649227a4d9a25.jpg",
+      video_Path: "http://192.168.137.189:8000/alarms/video/cam1/alarm_20260316_103045.mp4",
+      detections: 1,
+      duration: 1.543210987654321,
+      message: "摄像头 Camera 2 检测到人员徘徊，目标数: 1"
+    },
+    {
+      camera_id: 3,
+      camera_name: "Camera 3",
+      timestamp: "2026-03-16T09:20:15.678901",
+      image_Path: "https://modao.cc/agent-py/media/generated_images/2026-03-11/d160d15568a44b999041d56c668fa871.jpg",
+      video_Path: "http://192.168.137.189:8000/alarms/video/cam2/alarm_20260316_092015.mp4",
+      detections: 4,
+      duration: 4.321098765432109,
+      message: "摄像头 Camera 3 检测到人群拥挤，目标数: 4"
+    },
+    {
+      camera_id: 1,
+      camera_name: "Camera 1",
+      timestamp: "2026-03-16T08:15:30.123456",
+      image_Path: "https://modao.cc/agent-py/media/generated_images/2026-03-11/0ec445e031ff489b859e440782f50047.jpg",
+      video_Path: "http://192.168.137.189:8000/alarms/video/cam0/alarm_20260316_081530.mp4",
+      detections: 1,
+      duration: 1.234567890123456,
+      message: "摄像头 Camera 1 检测到可疑包裹，目标数: 1"
+    },
+    {
+      camera_id: 2,
+      camera_name: "Camera 2",
+      timestamp: "2026-03-16T07:45:15.678901",
+      image_Path: "https://modao.cc/agent-py/media/generated_images/2026-03-11/32be959368a94e12a96f1f82bde661d5.jpg",
+      video_Path: "http://192.168.137.189:8000/alarms/video/cam1/alarm_20260316_074515.mp4",
+      detections: 2,
+      duration: 2.654321098765432,
+      message: "摄像头 Camera 2 检测到未授权进入，目标数: 2"
+    },
+    {
+      camera_id: 3,
+      camera_name: "Camera 3",
+      timestamp: "2026-03-16T06:30:45.123456",
+      image_Path: "https://modao.cc/agent-py/media/generated_images/2026-03-11/007de72671174ba08a50a3e95d913e0a.jpg",
+      video_Path: "http://192.168.137.189:8000/alarms/video/cam2/alarm_20260316_063045.mp4",
+      detections: 1,
+      duration: 1.876543210987654,
+      message: "摄像头 Camera 3 检测到异常行为，目标数: 1"
     }
   ];
   
