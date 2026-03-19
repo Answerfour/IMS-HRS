@@ -39,14 +39,6 @@
             <template v-else>
               <img :alt="getCameraById(zoomedCameraId).name" class="w-full h-full object-cover opacity-70" :src="getCameraById(zoomedCameraId).image"/>
             </template>
-            <div v-if="getCameraById(zoomedCameraId).detection" class="absolute top-1/4 left-1/3 w-20 h-40 border-2 border-cyan-500/60 box-content">
-              <span class="absolute -top-5 left-0 text-[10px] bg-cyan-500/60 text-white px-1 font-mono">
-                {{ getCameraById(zoomedCameraId).detection.type.toUpperCase() }} {{ getCameraById(zoomedCameraId).detection.confidence.toFixed(2) }}
-              </span>
-            </div>
-            <div v-if="getCameraById(zoomedCameraId).status === 'alarm'" class="absolute top-1/2 left-1/2 w-32 h-20 border-2 border-red-500/80 animate-pulse">
-              <span class="absolute -top-5 left-0 text-[10px] bg-red-600 text-white px-1">INTRUSION DETECTED!</span>
-            </div>
             <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent p-2 flex flex-col justify-end">
               <div class="flex items-center justify-between">
                 <span class="text-[10px] bg-black/60 px-1.5 py-0.5 rounded border border-cyan-900/60">{{ getCameraById(zoomedCameraId).name }}</span>
@@ -87,14 +79,6 @@
             <template v-else>
               <img :alt="camera.name" class="w-full h-full object-cover opacity-70" :src="camera.image"/>
             </template>
-            <div v-if="camera.detection" class="absolute top-1/4 left-1/3 w-20 h-40 border-2 border-cyan-500/60 box-content">
-              <span class="absolute -top-5 left-0 text-[10px] bg-cyan-500/60 text-white px-1 font-mono">
-                {{ camera.detection.type.toUpperCase() }} {{ camera.detection.confidence.toFixed(2) }}
-              </span>
-            </div>
-            <div v-if="camera.status === 'alarm'" class="absolute top-1/2 left-1/2 w-32 h-20 border-2 border-red-500/80 animate-pulse">
-              <span class="absolute -top-5 left-0 text-[10px] bg-red-600 text-white px-1">INTRUSION DETECTED!</span>
-            </div>
             <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent p-2 flex flex-col justify-end">
               <div class="flex items-center justify-between">
                 <span class="text-[10px] bg-black/60 px-1.5 py-0.5 rounded border border-cyan-900/60">{{ camera.name }}</span>
