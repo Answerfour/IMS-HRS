@@ -12,6 +12,7 @@
           <button class="w-6 h-6 rounded bg-cyan-600 border border-cyan-400 flex items-center justify-center text-xs">9</button>
           <button class="w-6 h-6 rounded bg-cyan-900/40 border border-cyan-500/30 hover:bg-cyan-600 flex items-center justify-center text-xs">16</button>
         </div>
+        <span v-if="loading" class="text-[10px] text-cyan-400 animate-pulse">加载中...</span>
       </div>
     </div>
     <div class="flex-1 p-4">
@@ -53,7 +54,7 @@
       
       <!-- 网格状态 -->
       <div v-else class="monitor-grid">
-        <div v-for="camera in config.cameras.slice(0, 4)" :key="camera.id" class="monitor-item" @dblclick="zoomIn(camera.id)">
+        <div v-for="camera in cameras" :key="camera.id" class="monitor-item" @dblclick="zoomIn(camera.id)">
           <template v-if="camera.status === 'offline'">
             <div class="flex flex-col items-center justify-center h-full">
               <span class="iconify text-3xl text-slate-700" data-icon="material-symbols:video-camera-back-rounded"></span>
@@ -85,6 +86,16 @@
 
           </template>
         </div>
+        
+        <!-- 加载中提示 -->
+        <div v-if="loading && cameras.length === 0" class="flex items-center justify-center h-full">
+          <p class="text-sm text-cyan-400 animate-pulse">正在加载摄像头信息...</p>
+        </div>
+        
+        <!-- 错误提示 -->
+        <div v-if="error && cameras.length === 0" class="flex items-center justify-center h-full">
+          <p class="text-sm text-red-400">{{ error }}</p>
+        </div>
       </div>
     </div>
   </div>
@@ -103,68 +114,15 @@ const props = defineProps({
     default: () => ({
       title: '全站实时视频监控网格 (2×2)',
       encoding: 'H.265+ 编码',
-      gridSize: 4,
-      cameras: [
-        {
-          id: 1,
-          name: 'CAM_01 进站大厅 A',
-          status: 'recording',
-          stream: '/live/cam1.live.flv',
-          image: 'https://modao.cc/agent-py/media/generated_images/2026-03-11/32be959368a94e12a96f1f82bde661d5.jpg',
-        },
-        {
-          id: 2,
-          name: 'CAM_02 北候车厅 2F',
-          status: 'recording',
-          stream: '/live/cam2.live.flv',
-          image: 'https://modao.cc/agent-py/media/generated_images/2026-03-11/007de72671174ba08a50a3e95d913e0a.jpg',
-        },
-        {
-          id: 3,
-          name: 'CAM_03 3号月台-地磁端',
-          status: 'normal',
-          image: 'https://modao.cc/agent-py/media/generated_images/2026-03-11/b869bc5d045c4b1198492e07670dd51a.jpg'
-        },
-        {
-          id: 4,
-          name: 'CAM_04 4号月台-进站向',
-          status: 'normal',
-          image: 'https://modao.cc/agent-py/media/generated_images/2026-03-11/d29de83f31844cbe8db66a5d835251a1.jpg'
-        },
-        {
-          id: 5,
-          name: 'CAM_05 地铁换乘通道 B1',
-          status: 'normal',
-          image: 'https://modao.cc/agent-py/media/generated_images/2026-03-11/a28bdb08a9884c8b83311e701293d84e.jpg'
-        },
-        {
-          id: 6,
-          name: 'CAM_06 商务候车厅',
-          status: 'normal',
-          image: 'https://modao.cc/agent-py/media/generated_images/2026-03-11/7d8dc3106c474e33879649227a4d9a25.jpg'
-        },
-        {
-          id: 7,
-          name: 'CAM_07 餐饮区明厨亮灶',
-          status: 'normal',
-          image: 'https://modao.cc/agent-py/media/generated_images/2026-03-11/d160d15568a44b999041d56c668fa871.jpg'
-        },
-        {
-          id: 8,
-          name: 'CAM_08',
-          status: 'offline',
-          error: 'ERROR_CODE_404'
-        },
-        {
-          id: 9,
-          name: 'CAM_09 售票处东厅',
-          status: 'normal',
-          image: 'https://modao.cc/agent-py/media/generated_images/2026-03-11/0ec445e031ff489b859e440782f50047.jpg'
-        }
-      ]
+      gridSize: 4
     })
   }
 });
+
+// 摄像头数据状态
+const cameras = ref([]);
+const loading = ref(false);
+const error = ref('');
 
 const isZoomed = ref(false);
 const zoomedCameraId = ref(null);
@@ -185,8 +143,117 @@ function zoomOut() {
 
 // 根据ID获取摄像头对象
 function getCameraById(id) {
-  return props.config.cameras.find(camera => camera.id === id) || {};
+  return cameras.value.find(camera => camera.id === id) || {};
 }
+
+// 从API获取摄像头信息
+async function fetchCameras() {
+  console.log('fetchCameras函数被调用');
+  loading.value = true;
+  error.value = '';
+  
+  try {
+    console.log('开始获取摄像头信息...');
+    console.log('API地址:', 'http://192.168.137.5:8896/api/camera/live/list');
+    
+    // 调用API（使用相对路径，通过Vite代理转发）
+    const response = await fetch('/api/camera/live/list');
+    
+    console.log('API响应状态:', response.status);
+    
+    if (!response.ok) {
+      throw new Error(`网络响应错误: ${response.status}`);
+    }
+    
+    const data = await response.json();
+    console.log('API返回数据:', data);
+    
+    // 解析API返回的数据
+    if (data.code === 200 && Array.isArray(data.data)) {
+      console.log('API数据格式正确，摄像头数量:', data.data.length);
+      
+      // 转换数据格式，提取需要的字段
+      const convertedCameras = data.data.map(camera => {
+        // 构建摄像头对象，保留原有配置中的stream和image信息
+        const existingCamera = props.config.cameras?.find(c => c.id === camera.cameraId) || {};
+        
+        return {
+          id: camera.cameraId,
+          name: camera.cameraName,
+          status: camera.status,
+          stream: existingCamera.stream || '',
+          image: existingCamera.image || 'https://modao.cc/agent/placeholder.svg',
+          error: existingCamera.error || ''
+        };
+      });
+      
+      console.log('转换后的数据:', convertedCameras);
+      cameras.value = convertedCameras.slice(0, 4); // 只显示前4个摄像头
+      console.log('API数据获取完成，显示摄像头数量:', cameras.value.length);
+    } else {
+      console.error('API返回数据格式错误:', data);
+      error.value = '数据格式错误';
+      // 使用默认摄像头数据作为 fallback
+      useDefaultCameras();
+    }
+  } catch (errorObj) {
+    console.error('获取摄像头信息失败:', errorObj);
+    error.value = `获取数据失败: ${errorObj.message}`;
+    // 使用默认摄像头数据作为 fallback
+    useDefaultCameras();
+  } finally {
+    loading.value = false;
+  }
+}
+
+// 使用默认摄像头数据作为 fallback
+function useDefaultCameras() {
+  console.log('使用默认摄像头数据');
+  cameras.value = [
+    {
+      id: 1,
+      name: 'CAM_01 进站大厅 A',
+      status: 'recording',
+      stream: '/live/cam1.live.flv',
+      image: 'https://modao.cc/agent-py/media/generated_images/2026-03-11/32be959368a94e12a96f1f82bde661d5.jpg',
+    },
+    {
+      id: 2,
+      name: 'CAM_02 北候车厅 2F',
+      status: 'recording',
+      stream: '/live/cam2.live.flv',
+      image: 'https://modao.cc/agent-py/media/generated_images/2026-03-11/007de72671174ba08a50a3e95d913e0a.jpg',
+    },
+    {
+      id: 3,
+      name: 'CAM_03 3号月台-地磁端',
+      status: 'normal',
+      image: 'https://modao.cc/agent-py/media/generated_images/2026-03-11/b869bc5d045c4b1198492e07670dd51a.jpg'
+    },
+    {
+      id: 4,
+      name: 'CAM_04 4号月台-进站向',
+      status: 'normal',
+      image: 'https://modao.cc/agent-py/media/generated_images/2026-03-11/d29de83f31844cbe8db66a5d835251a1.jpg'
+    }
+  ];
+}
+
+// 组件挂载时获取数据
+onMounted(() => {
+  console.log('MonitorGrid组件挂载');
+  
+  // 立即从API获取数据
+  console.log('准备调用fetchCameras函数');
+  fetchCameras();
+  
+  // 每15秒自动刷新数据
+  console.log('设置定时器，每15秒刷新一次数据');
+  setInterval(() => {
+    console.log('定时器触发，调用fetchCameras函数');
+    fetchCameras();
+  }, 15000);
+});
 </script>
 
 <style scoped>
