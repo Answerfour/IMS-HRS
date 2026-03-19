@@ -12,10 +12,6 @@
     </video>
     <!-- 备用图片 -->
     <img v-if="showFallback" :alt="altText" class="absolute inset-0 w-full h-full object-cover opacity-70" :src="fallbackImage"/>
-    <!-- 加载指示器 -->
-    <div v-if="isLoading" class="absolute inset-0 flex items-center justify-center bg-black/50">
-      <div class="w-8 h-8 border-4 border-cyan-400 border-t-transparent rounded-full animate-spin"></div>
-    </div>
     <!-- 错误提示 -->
     <div v-if="hasError" class="absolute inset-0 flex items-center justify-center bg-black/70">
       <div class="text-center">
@@ -54,13 +50,11 @@ const props = defineProps({
 
 const videoRef = ref(null);
 const showFallback = ref(false);
-const isLoading = ref(true);
 const hasError = ref(false);
 let flvPlayer = null;
 
 // 处理视频错误
 function handleVideoError() {
-  isLoading.value = false;
   hasError.value = true;
   showFallback.value = true;
   console.log('视频流加载失败，使用备用图片');
@@ -106,7 +100,6 @@ function initFlvPlayer() {
     // 监听播放器事件
     flvPlayer.on(flvjs.Events.LOADED_METADATA, () => {
       console.log('FLV metadata loaded successfully');
-      isLoading.value = false;
       hasError.value = false;
       showFallback.value = false;
     });
@@ -138,7 +131,6 @@ onMounted(() => {
     if (videoRef.value) {
       videoRef.value.src = props.sourceUrl;
       videoRef.value.addEventListener('loadedmetadata', () => {
-        isLoading.value = false;
         hasError.value = false;
         showFallback.value = false;
       });
@@ -150,7 +142,6 @@ onMounted(() => {
 
 // 监听sourceUrl变化
 watch(() => props.sourceUrl, () => {
-  isLoading.value = true;
   hasError.value = false;
   showFallback.value = false;
   
