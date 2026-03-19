@@ -26,27 +26,16 @@
             </div>
           </template>
           <template v-else>
-            <template v-if="zoomedCameraId === 1">
-              <!-- 视频播放器 -->
-              <div class="relative w-full h-full">
-                <!-- 尝试RTMP流 -->
-                <video ref="videoRef" class="w-full h-full object-cover opacity-70" autoplay muted playsinline @error="handleVideoError">
-                  <source :src="getCameraById(zoomedCameraId).stream" type="application/x-rtmp-flv" />
-                  您的浏览器不支持视频播放
-                </video>
-                <!-- 备用图片 -->
-                <img v-if="showFallback" :alt="getCameraById(zoomedCameraId).name" class="w-full h-full object-cover opacity-70 absolute inset-0" :src="getCameraById(zoomedCameraId).image"/>
-                <!-- 加载指示器 -->
-                <div v-if="isLoading" class="absolute inset-0 flex items-center justify-center bg-black/50">
-                  <div class="w-8 h-8 border-4 border-cyan-400 border-t-transparent rounded-full animate-spin"></div>
-                </div>
-                <!-- 错误提示 -->
-                <div v-if="hasError" class="absolute inset-0 flex items-center justify-center bg-black/70">
-                  <div class="text-center">
-                    <span class="iconify text-3xl text-red-500 mb-2" data-icon="material-symbols:error-outline"></span>
-                    <p class="text-sm text-white">视频流加载失败</p>
-                  </div>
-                </div>
+            <template v-if="getCameraById(zoomedCameraId).stream">
+              <div style="width: 100%; height: 100%;">
+                <p style="color: white; font-size: 12px;">VideoPlayer for: {{ getCameraById(zoomedCameraId).name }}</p>
+                <p style="color: white; font-size: 12px;">Stream: {{ getCameraById(zoomedCameraId).stream }}</p>
+                <VideoPlayer 
+                  :source-url="getCameraById(zoomedCameraId).stream" 
+                  :source-type="'video/x-flv'" 
+                  :fallback-image="getCameraById(zoomedCameraId).image" 
+                  :alt-text="getCameraById(zoomedCameraId).name"
+                />
               </div>
             </template>
             <template v-else>
@@ -87,27 +76,16 @@
             </div>
           </template>
           <template v-else>
-            <template v-if="camera.id === 1">
-              <!-- 视频播放器 -->
-              <div class="relative w-full h-full">
-                <!-- 尝试RTMP流 -->
-                <video ref="videoRef" class="w-full h-full object-cover opacity-70" autoplay muted playsinline @error="handleVideoError">
-                  <source :src="camera.stream" type="application/x-rtmp-flv" />
-                  您的浏览器不支持视频播放
-                </video>
-                <!-- 备用图片 -->
-                <img v-if="showFallback" :alt="camera.name" class="w-full h-full object-cover opacity-70 absolute inset-0" :src="camera.image"/>
-                <!-- 加载指示器 -->
-                <div v-if="isLoading" class="absolute inset-0 flex items-center justify-center bg-black/50">
-                  <div class="w-8 h-8 border-4 border-cyan-400 border-t-transparent rounded-full animate-spin"></div>
-                </div>
-                <!-- 错误提示 -->
-                <div v-if="hasError" class="absolute inset-0 flex items-center justify-center bg-black/70">
-                  <div class="text-center">
-                    <span class="iconify text-3xl text-red-500 mb-2" data-icon="material-symbols:error-outline"></span>
-                    <p class="text-sm text-white">视频流加载失败</p>
-                  </div>
-                </div>
+            <template v-if="camera.stream">
+              <div style="width: 100%; height: 100%;">
+                <p style="color: white; font-size: 12px;">VideoPlayer for: {{ camera.name }}</p>
+                <p style="color: white; font-size: 12px;">Stream: {{ camera.stream }}</p>
+                <VideoPlayer 
+                  :source-url="camera.stream" 
+                  :source-type="'video/x-flv'" 
+                  :fallback-image="camera.image" 
+                  :alt-text="camera.name"
+                />
               </div>
             </template>
             <template v-else>
@@ -142,20 +120,24 @@
 
 <script setup>
 import { ref, onMounted } from 'vue';
+import VideoPlayer from './VideoPlayer.vue';
+
+console.log('MonitorGrid component script loaded');
+console.log('VideoPlayer imported:', typeof VideoPlayer !== 'undefined');
 
 const props = defineProps({
   config: {
     type: Object,
     default: () => ({
-      title: '全站实时视频监控网格 (3×3)',
+      title: '全站实时视频监控网格 (2×2)',
       encoding: 'H.265+ 编码',
-      gridSize: 9,
+      gridSize: 4,
       cameras: [
         {
           id: 1,
           name: 'CAM_01 进站大厅 A',
           status: 'recording',
-          stream: 'rtmp://192.168.137.189/live/cam1',
+          stream: '/live/cam1.live.flv',
           image: 'https://modao.cc/agent-py/media/generated_images/2026-03-11/32be959368a94e12a96f1f82bde661d5.jpg',
           detection: {
             type: 'person',
@@ -165,11 +147,12 @@ const props = defineProps({
         {
           id: 2,
           name: 'CAM_02 北候车厅 2F',
-          status: 'alarm',
+          status: 'recording',
+          stream: '/live/cam2.live.flv',
           image: 'https://modao.cc/agent-py/media/generated_images/2026-03-11/007de72671174ba08a50a3e95d913e0a.jpg',
           detection: {
-            type: 'intrusion',
-            confidence: 1.0
+            type: 'person',
+            confidence: 0.95
           }
         },
         {
@@ -219,28 +202,8 @@ const props = defineProps({
   }
 });
 
-const videoRef = ref(null);
-const showFallback = ref(false);
-const isLoading = ref(true);
-const hasError = ref(false);
 const isZoomed = ref(false);
 const zoomedCameraId = ref(null);
-
-onMounted(() => {
-  // 直接使用备用方案，避免RTMP流的问题
-  setTimeout(() => {
-    isLoading.value = false;
-    showFallback.value = true;
-    console.log('使用备用图片');
-  }, 1000);
-});
-
-function handleVideoError() {
-  isLoading.value = false;
-  hasError.value = true;
-  showFallback.value = true;
-  console.log('视频流加载失败，使用备用图片');
-}
 
 // 放大摄像头
 function zoomIn(cameraId) {

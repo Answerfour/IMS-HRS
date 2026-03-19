@@ -93,17 +93,33 @@ const alarms = ref([
 console.log('初始告警数据:', alarms.value);
 console.log('告警数量:', alarms.value.length);
 
-// 格式化时间戳（显示UTC时间）
+// 格式化时间戳（显示本地时间）
 function formatTime(timestamp) {
   const date = new Date(timestamp);
+  // 检查时间是否合理（不超过当前时间太多）
+  const now = new Date();
+  const diff = date - now;
+  const maxDiff = 24 * 60 * 60 * 1000; // 24小时
+  
+  if (diff > maxDiff) {
+    // 如果时间超过当前时间太多，使用当前时间
+    return now.toLocaleString('zh-CN', {
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit'
+    });
+  }
+  
   return date.toLocaleString('zh-CN', {
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
     hour: '2-digit',
     minute: '2-digit',
-    second: '2-digit',
-    timeZone: 'UTC' // 强制使用UTC时区
+    second: '2-digit'
   });
 }
 
@@ -142,9 +158,22 @@ async function fetchAlarms() {
         duration: record.duration
       }));
       
+      // 去重处理，基于时间戳和摄像头ID
+      const uniqueAlarms = [];
+      const seen = new Set();
+      
+      convertedAlarms.forEach(alarm => {
+        const key = `${alarm.camera_id}-${alarm.timestamp}`;
+        if (!seen.has(key)) {
+          seen.add(key);
+          uniqueAlarms.push(alarm);
+        }
+      });
+      
       console.log('转换后的数据:', convertedAlarms);
-      alarms.value = convertedAlarms;
-      console.log('API数据获取完成，告警数量:', convertedAlarms.length);
+      console.log('去重后的数据:', uniqueAlarms);
+      alarms.value = uniqueAlarms;
+      console.log('API数据获取完成，告警数量:', uniqueAlarms.length);
     } else {
       console.error('API返回数据格式错误:', data);
     }

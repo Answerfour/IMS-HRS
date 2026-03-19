@@ -10,6 +10,11 @@ export default defineConfig({
         target: 'http://192.168.137.5:8896',
         changeOrigin: true,
         rewrite: (path) => path
+      },
+      '/live': {
+        target: 'http://192.168.137.5:8080',
+        changeOrigin: true,
+        rewrite: (path) => path
       }
     }
   }

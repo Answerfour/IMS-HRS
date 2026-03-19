@@ -134,8 +134,8 @@ body {
 /* 监控视频网格 */
 .monitor-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  grid-template-rows: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: repeat(2, 1fr);
   gap: 10px;
   height: 100%;
 }
@@ -148,6 +148,8 @@ body {
   border: 1px solid var(--border-color);
   transition: all 0.3s ease;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+  height: 100%;
+  width: 100%;
 }
 
 .monitor-item:hover {
