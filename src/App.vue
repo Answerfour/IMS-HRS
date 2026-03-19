@@ -4,21 +4,21 @@
     <HeaderBar :config="config.header" />
     
     <!-- 主容器 -->
-    <main class="grid grid-cols-12 gap-6 p-6 h-[calc(100vh-64px)]">
-      <!-- 左侧：统计与趋势 (3/12) -->
-      <section class="col-span-3 flex flex-col gap-6">
+    <main class="flex flex-col md:flex-row gap-4 p-4 h-[calc(100vh-64px)] overflow-hidden">
+      <!-- 左侧：统计与趋势 -->
+      <section class="w-full md:w-1/4 flex flex-col gap-4 flex-shrink-0">
         <TodayStats :config="config.stats" />
         <TrendChart :config="config.charts.trend" />
         <DeviceStatus :config="config.charts.device" />
       </section>
       
-      <!-- 中间：监控网格 (6/12) -->
-      <section class="col-span-6 flex flex-col gap-6">
+      <!-- 中间：监控网格 -->
+      <section class="w-full md:w-2/4 flex flex-col gap-4 flex-grow">
         <MonitorGrid :config="config.monitor" />
       </section>
       
-      <!-- 右侧：报警列表与功能 (3/12) -->
-      <section class="col-span-3 flex flex-col gap-6">
+      <!-- 右侧：报警列表与功能 -->
+      <section class="w-full md:w-1/4 flex flex-col gap-4 flex-shrink-0">
         <AlarmList :config="config.alarm" />
         <OperationNav :config="config.operations" />
       </section>
@@ -76,14 +76,15 @@ const config = ref({
     }
   },
   monitor: {
-    title: '全站实时视频监控网格 (3×3)',
+    title: '全站实时视频监控网格 (2×2)',
     encoding: 'H.265+ 编码',
-    gridSize: 9,
+    gridSize: 4,
     cameras: [
       {
         id: 1,
         name: 'CAM_01 进站大厅 A',
         status: 'recording',
+        stream: '/live/cam1.live.flv',
         image: 'https://modao.cc/agent-py/media/generated_images/2026-03-11/32be959368a94e12a96f1f82bde661d5.jpg',
         detection: {
           type: 'person',
@@ -93,11 +94,12 @@ const config = ref({
       {
         id: 2,
         name: 'CAM_02 北候车厅 2F',
-        status: 'alarm',
+        status: 'recording',
+        stream: '/live/cam2.live.flv',
         image: 'https://modao.cc/agent-py/media/generated_images/2026-03-11/007de72671174ba08a50a3e95d913e0a.jpg',
         detection: {
-          type: 'intrusion',
-          confidence: 1.0
+          type: 'person',
+          confidence: 0.95
         }
       },
       {
@@ -111,36 +113,6 @@ const config = ref({
         name: 'CAM_04 4号月台-进站向',
         status: 'normal',
         image: 'https://modao.cc/agent-py/media/generated_images/2026-03-11/d29de83f31844cbe8db66a5d835251a1.jpg'
-      },
-      {
-        id: 5,
-        name: 'CAM_05 地铁换乘通道 B1',
-        status: 'normal',
-        image: 'https://modao.cc/agent-py/media/generated_images/2026-03-11/a28bdb08a9884c8b83311e701293d84e.jpg'
-      },
-      {
-        id: 6,
-        name: 'CAM_06 商务候车厅',
-        status: 'normal',
-        image: 'https://modao.cc/agent-py/media/generated_images/2026-03-11/7d8dc3106c474e33879649227a4d9a25.jpg'
-      },
-      {
-        id: 7,
-        name: 'CAM_07 餐饮区明厨亮灶',
-        status: 'normal',
-        image: 'https://modao.cc/agent-py/media/generated_images/2026-03-11/d160d15568a44b999041d56c668fa871.jpg'
-      },
-      {
-        id: 8,
-        name: 'CAM_08',
-        status: 'offline',
-        error: 'ERROR_CODE_404'
-      },
-      {
-        id: 9,
-        name: 'CAM_09 售票处东厅',
-        status: 'normal',
-        image: 'https://modao.cc/agent-py/media/generated_images/2026-03-11/0ec445e031ff489b859e440782f50047.jpg'
       }
     ]
   },

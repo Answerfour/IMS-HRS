@@ -28,8 +28,6 @@
           <template v-else>
             <template v-if="getCameraById(zoomedCameraId).stream">
               <div style="width: 100%; height: 100%;">
-                <p style="color: white; font-size: 12px;">VideoPlayer for: {{ getCameraById(zoomedCameraId).name }}</p>
-                <p style="color: white; font-size: 12px;">Stream: {{ getCameraById(zoomedCameraId).stream }}</p>
                 <VideoPlayer 
                   :source-url="getCameraById(zoomedCameraId).stream" 
                   :source-type="'video/x-flv'" 
@@ -67,7 +65,7 @@
       
       <!-- 网格状态 -->
       <div v-else class="monitor-grid">
-        <div v-for="camera in config.cameras" :key="camera.id" class="monitor-item">
+        <div v-for="camera in config.cameras.slice(0, 4)" :key="camera.id" class="monitor-item">
           <template v-if="camera.status === 'offline'">
             <div class="flex flex-col items-center justify-center h-full">
               <span class="iconify text-3xl text-slate-700" data-icon="material-symbols:video-camera-back-rounded"></span>
@@ -78,8 +76,6 @@
           <template v-else>
             <template v-if="camera.stream">
               <div style="width: 100%; height: 100%;">
-                <p style="color: white; font-size: 12px;">VideoPlayer for: {{ camera.name }}</p>
-                <p style="color: white; font-size: 12px;">Stream: {{ camera.stream }}</p>
                 <VideoPlayer 
                   :source-url="camera.stream" 
                   :source-type="'video/x-flv'" 

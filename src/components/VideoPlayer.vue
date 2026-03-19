@@ -1,18 +1,17 @@
 <template>
-  <div class="relative w-full h-full" style="min-height: 200px;">
+  <div class="relative w-full h-full flex items-center justify-center">
     <!-- 视频播放器 -->
     <video 
       ref="videoRef" 
-      class="w-full h-full object-cover opacity-70" 
+      class="absolute inset-0 w-full h-full object-cover opacity-70" 
       autoplay 
       muted 
       playsinline
-      style="min-height: 200px;"
     >
       您的浏览器不支持视频播放
     </video>
     <!-- 备用图片 -->
-    <img v-if="showFallback" :alt="altText" class="w-full h-full object-cover opacity-70 absolute inset-0" :src="fallbackImage"/>
+    <img v-if="showFallback" :alt="altText" class="absolute inset-0 w-full h-full object-cover opacity-70" :src="fallbackImage"/>
     <!-- 加载指示器 -->
     <div v-if="isLoading" class="absolute inset-0 flex items-center justify-center bg-black/50">
       <div class="w-8 h-8 border-4 border-cyan-400 border-t-transparent rounded-full animate-spin"></div>

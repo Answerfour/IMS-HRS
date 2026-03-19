@@ -136,8 +136,10 @@ body {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   grid-template-rows: repeat(2, 1fr);
-  gap: 10px;
+  gap: 6px;
   height: 100%;
+  width: 100%;
+  min-height: 300px;
 }
 
 .monitor-item {
@@ -150,6 +152,8 @@ body {
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
   height: 100%;
   width: 100%;
+  display: flex;
+  flex-direction: column;
 }
 
 .monitor-item:hover {
@@ -293,7 +297,21 @@ body {
 }
 
 /* 响应式设计 */
+@media (max-width: 1440px) {
+  .monitor-grid {
+    gap: 6px;
+  }
+}
+
 @media (max-width: 1200px) {
+  .monitor-grid {
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(2, 1fr);
+    gap: 6px;
+  }
+}
+
+@media (max-width: 992px) {
   .monitor-grid {
     grid-template-columns: repeat(2, 1fr);
     grid-template-rows: repeat(2, 1fr);
@@ -304,5 +322,40 @@ body {
   .monitor-grid {
     grid-template-columns: 1fr;
     grid-template-rows: auto;
+    min-height: 200px;
+  }
+  
+  .monitor-item {
+    min-height: 150px;
+  }
+}
+
+@media (max-width: 480px) {
+  .monitor-grid {
+    gap: 4px;
+    min-height: 150px;
+  }
+  
+  .monitor-item {
+    min-height: 100px;
+  }
+}
+
+/* 适配不同缩放比例 */
+@media (min-height: 1080px) {
+  .monitor-grid {
+    min-height: 400px;
+  }
+}
+
+@media (max-height: 768px) {
+  .monitor-grid {
+    min-height: 250px;
+  }
+}
+
+@media (max-height: 600px) {
+  .monitor-grid {
+    min-height: 200px;
   }
 }
