@@ -41,10 +41,17 @@
               <img :alt="getCameraById(zoomedCameraId).name" class="max-w-full max-h-full object-contain opacity-70" :src="getCameraById(zoomedCameraId).image"/>
             </template>
             <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent p-2 flex flex-col justify-end">
-              <div class="flex items-center justify-between">
-                <span class="text-[10px] bg-black/60 px-1.5 py-0.5 rounded border border-cyan-900/60">{{ getCameraById(zoomedCameraId).name }}</span>
-                <span v-if="getCameraById(zoomedCameraId).status === 'recording'" class="text-[8px] font-mono text-cyan-400 animate-pulse">REC ●</span>
-                <span v-else-if="getCameraById(zoomedCameraId).status === 'alarm'" class="text-[8px] font-mono text-red-500 animate-pulse">ALARM !!</span>
+              <div class="flex flex-col gap-1">
+                <div class="flex items-center justify-between">
+                  <span class="text-[10px] bg-black/60 px-1.5 py-0.5 rounded border border-cyan-900/60">{{ getCameraById(zoomedCameraId).name }}</span>
+                  <span v-if="getCameraById(zoomedCameraId).status === 'recording'" class="text-[8px] font-mono text-cyan-400 animate-pulse">REC ●</span>
+                  <span v-else-if="getCameraById(zoomedCameraId).status === 'alarm'" class="text-[8px] font-mono text-red-500 animate-pulse">ALARM !!</span>
+                  <span v-else-if="getCameraById(zoomedCameraId).status === 'normal'" class="text-[8px] font-mono text-green-400">ONLINE</span>
+                  <span v-else-if="getCameraById(zoomedCameraId).status === 'offline'" class="text-[8px] font-mono text-red-500">OFFLINE</span>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="text-[9px] bg-black/60 px-1.5 py-0.5 rounded border border-cyan-900/60">ID: {{ getCameraById(zoomedCameraId).id }}</span>
+                </div>
               </div>
             </div>
 
@@ -77,10 +84,17 @@
               <img :alt="camera.name" class="max-w-full max-h-full object-contain opacity-70" :src="camera.image"/>
             </template>
             <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent p-2 flex flex-col justify-end">
-              <div class="flex items-center justify-between">
-                <span class="text-[10px] bg-black/60 px-1.5 py-0.5 rounded border border-cyan-900/60">{{ camera.name }}</span>
-                <span v-if="camera.status === 'recording'" class="text-[8px] font-mono text-cyan-400 animate-pulse">REC ●</span>
-                <span v-else-if="camera.status === 'alarm'" class="text-[8px] font-mono text-red-500 animate-pulse">ALARM !!</span>
+              <div class="flex flex-col gap-1">
+                <div class="flex items-center justify-between">
+                  <span class="text-[10px] bg-black/60 px-1.5 py-0.5 rounded border border-cyan-900/60">{{ camera.name }}</span>
+                  <span v-if="camera.status === 'recording'" class="text-[8px] font-mono text-cyan-400 animate-pulse">REC ●</span>
+                  <span v-else-if="camera.status === 'alarm'" class="text-[8px] font-mono text-red-500 animate-pulse">ALARM !!</span>
+                  <span v-else-if="camera.status === 'normal'" class="text-[8px] font-mono text-green-400">ONLINE</span>
+                  <span v-else-if="camera.status === 'offline'" class="text-[8px] font-mono text-red-500">OFFLINE</span>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="text-[9px] bg-black/60 px-1.5 py-0.5 rounded border border-cyan-900/60">ID: {{ camera.id }}</span>
+                </div>
               </div>
             </div>
 
