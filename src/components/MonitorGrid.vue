@@ -16,8 +16,8 @@
     </div>
     <div class="flex-1 p-4">
       <!-- 放大状态 -->
-      <div v-if="isZoomed && zoomedCameraId" class="w-full h-full">
-        <div class="w-full h-full monitor-item" @dblclick="zoomOut">
+      <div v-if="isZoomed && zoomedCameraId" class="w-full h-full flex items-center justify-center bg-black">
+        <div class="w-full max-w-full aspect-video monitor-item" @dblclick="zoomOut">
           <template v-if="getCameraById(zoomedCameraId).status === 'offline'">
             <div class="flex flex-col items-center justify-center h-full">
               <span class="iconify text-3xl text-slate-700" data-icon="material-symbols:video-camera-back-rounded"></span>
@@ -37,7 +37,7 @@
               </div>
             </template>
             <template v-else>
-              <img :alt="getCameraById(zoomedCameraId).name" class="w-full h-full object-cover opacity-70" :src="getCameraById(zoomedCameraId).image"/>
+              <img :alt="getCameraById(zoomedCameraId).name" class="max-w-full max-h-full object-contain opacity-70" :src="getCameraById(zoomedCameraId).image"/>
             </template>
             <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent p-2 flex flex-col justify-end">
               <div class="flex items-center justify-between">
@@ -73,7 +73,7 @@
               </div>
             </template>
             <template v-else>
-              <img :alt="camera.name" class="w-full h-full object-cover opacity-70" :src="camera.image"/>
+              <img :alt="camera.name" class="max-w-full max-h-full object-contain opacity-70" :src="camera.image"/>
             </template>
             <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent p-2 flex flex-col justify-end">
               <div class="flex items-center justify-between">
@@ -111,10 +111,6 @@ const props = defineProps({
           status: 'recording',
           stream: '/live/cam1.live.flv',
           image: 'https://modao.cc/agent-py/media/generated_images/2026-03-11/32be959368a94e12a96f1f82bde661d5.jpg',
-          detection: {
-            type: 'person',
-            confidence: 0.98
-          }
         },
         {
           id: 2,
@@ -122,10 +118,6 @@ const props = defineProps({
           status: 'recording',
           stream: '/live/cam2.live.flv',
           image: 'https://modao.cc/agent-py/media/generated_images/2026-03-11/007de72671174ba08a50a3e95d913e0a.jpg',
-          detection: {
-            type: 'person',
-            confidence: 0.95
-          }
         },
         {
           id: 3,

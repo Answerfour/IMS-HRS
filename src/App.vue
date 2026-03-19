@@ -39,10 +39,8 @@ import OperationNav from './components/OperationNav.vue';
 // 配置对象，可用于配置所有页面元素
 const config = ref({
   header: {
-    title: '高铁车站智能监控大屏',
-    systemStatus: '系统运行正常: 452天',
-    showBackButton: true,
-    showFullscreenButton: true
+    title: '智慧高铁站监控系统',
+    systemStatus: '系统运行正常: 8天'
   },
   stats: {
     title: '今日检测数据统计',
@@ -50,8 +48,7 @@ const config = ref({
       { label: '今日告警总数', value: '5,842', color: '#6366f1' },
       { label: '区域入侵检测', value: '5,790', color: '#10b981' },
       { label: '进站X人流密度', value: '52', color: '#ef4444' },
-      { label: '出站X人流密度', value: '99.4%', color: '#f59e0b' },
-      { label: '行为分析', value: '99.4%', color: '#8b5cf6' }
+      { label: '出站X人流密度', value: '99.4%', color: '#f59e0b' }
     ]
   },
   charts: {
@@ -86,10 +83,6 @@ const config = ref({
         status: 'recording',
         stream: '/live/cam1.live.flv',
         image: 'https://modao.cc/agent-py/media/generated_images/2026-03-11/32be959368a94e12a96f1f82bde661d5.jpg',
-        detection: {
-          type: 'person',
-          confidence: 0.98
-        }
       },
       {
         id: 2,
@@ -97,10 +90,6 @@ const config = ref({
         status: 'recording',
         stream: '/live/cam2.live.flv',
         image: 'https://modao.cc/agent-py/media/generated_images/2026-03-11/007de72671174ba08a50a3e95d913e0a.jpg',
-        detection: {
-          type: 'person',
-          confidence: 0.95
-        }
       },
       {
         id: 3,

@@ -1,15 +1,11 @@
 <template>
   <header class="h-16 flex items-center justify-between px-6 bg-slate-900/50 border-b border-cyan-500/30 relative z-10 backdrop-blur-md">
-    <div class="flex items-center gap-4">
-      <button v-if="config.showBackButton" class="flex items-center gap-2 px-3 py-1 bg-cyan-900/40 border border-cyan-500/50 rounded hover:bg-cyan-800/60 transition text-sm">
-        <span class="iconify" data-icon="material-symbols:arrow-back-rounded"></span>
-        返回主控
-      </button>
-      <div class="h-6 w-[1px] bg-slate-700 ml-2"></div>
-      <div class="flex items-center gap-2 ml-2">
-        <span class="text-cyan-100 font-bold tracking-widest uppercase"></span>
-      </div>
+  <div class="flex items-center gap-4">
+    <div class="h-6 w-[1px] bg-slate-700 ml-2"></div>    <!-- 垂直分隔线 -->
+    <div class="flex items-center gap-2 ml-2">    <!-- 文本区域 -->
+      <span class="text-cyan-100 font-bold tracking-widest uppercase">Online</span>      <!-- 填入内容，例如 "ONLINE" -->
     </div>
+  </div>
     <div class="absolute left-1/2 -translate-x-1/2 text-center pointer-events-none">
       <h1 class="text-2xl font-black bg-clip-text text-transparent bg-gradient-to-b from-cyan-100 to-cyan-500 tracking-widest drop-shadow-[0_0_15px_rgba(0,180,255,0.5)]">
         {{ config.title }}
@@ -23,9 +19,6 @@
           <p class="text-[10px] text-slate-400">{{ config.systemStatus }}</p>
         </div>
       </div>
-      <button v-if="config.showFullscreenButton" class="p-2 bg-cyan-500/10 border border-cyan-500/30 rounded text-cyan-400 hover:bg-cyan-500/20">
-        <span class="iconify" data-icon="material-symbols:fullscreen"></span>
-      </button>
     </div>
   </header>
 </template>
@@ -37,10 +30,8 @@ const props = defineProps({
   config: {
     type: Object,
     default: () => ({
-      title: '高铁车站智能监控大屏',
-      systemStatus: '系统运行正常: 452天',
-      showBackButton: true,
-      showFullscreenButton: true
+      title: '智慧高铁站监控系统',
+      systemStatus: '系统运行正常: 8天',
     })
   }
 });
