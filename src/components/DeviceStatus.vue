@@ -19,7 +19,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue';
+import { ref, onMounted, onUnmounted, nextTick } from 'vue';
 import * as echarts from 'echarts';
 
 const props = defineProps({
@@ -44,44 +44,62 @@ const chartRef = ref(null);
 let chart = null;
 
 onMounted(() => {
-  chart = echarts.init(chartRef.value);
-  const option = {
-    tooltip: { 
-      trigger: 'item',
-      backgroundColor: 'rgba(0, 11, 33, 0.8)', 
-      borderColor: '#00b4ff', 
-      textStyle: { color: '#ffffff' }
-    },
-    legend: { show: false },
-    series: [{
-      name: '设备状态',
-      type: 'pie',
-      radius: ['40%', '70%'],
-      avoidLabelOverlap: false,
-      itemStyle: { 
-        borderRadius: 4, 
-        borderColor: '#000b21', 
-        borderWidth: 2,
-        color: function(params) {
-          return props.config.data[params.dataIndex].color;
-        }
-      },
-      label: { show: true, position: 'inside', formatter: '{d}%', fontSize: 10, color: '#ffffff' },
-      emphasis: { 
-        label: { show: true, fontSize: 14, fontWeight: 'bold' },
-        itemStyle: {
-          shadowBlur: 10,
-          shadowColor: 'rgba(0, 180, 255, 0.5)'
-        }
-      },
-      labelLine: { show: false },
-      data: props.config.data
-    }]
-  };
-  chart.setOption(option);
+  // 使用nextTick确保DOM元素已经渲染完成
+  nextTick(() => {
+    initChart();
+  });
   
   window.addEventListener('resize', handleResize);
 });
+
+function initChart() {
+  if (chartRef.value) {
+    // 检查元素尺寸
+    const width = chartRef.value.clientWidth;
+    const height = chartRef.value.clientHeight;
+    
+    if (width > 0 && height > 0) {
+      chart = echarts.init(chartRef.value);
+      const option = {
+        tooltip: { 
+          trigger: 'item',
+          backgroundColor: 'rgba(0, 11, 33, 0.8)', 
+          borderColor: '#00b4ff', 
+          textStyle: { color: '#ffffff' }
+        },
+        legend: { show: false },
+        series: [{
+          name: '设备状态',
+          type: 'pie',
+          radius: ['40%', '70%'],
+          avoidLabelOverlap: false,
+          itemStyle: { 
+            borderRadius: 4, 
+            borderColor: '#000b21', 
+            borderWidth: 2,
+            color: function(params) {
+              return props.config.data[params.dataIndex].color;
+            }
+          },
+          label: { show: true, position: 'inside', formatter: '{d}%', fontSize: 10, color: '#ffffff' },
+          emphasis: { 
+            label: { show: true, fontSize: 14, fontWeight: 'bold' },
+            itemStyle: {
+              shadowBlur: 10,
+              shadowColor: 'rgba(0, 180, 255, 0.5)'
+            }
+          },
+          labelLine: { show: false },
+          data: props.config.data
+        }]
+      };
+      chart.setOption(option);
+    } else {
+      // 如果尺寸为0，延迟重试
+      setTimeout(initChart, 100);
+    }
+  }
+}
 
 function handleResize() {
   if (chart) {
