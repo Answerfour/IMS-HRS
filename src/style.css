@@ -16,7 +16,9 @@
   --text-primary: #ffffff;
   --text-secondary: #a0cfff;
   --text-muted: #66b3ff;
-  --glow-effect: 0 0 10px rgba(0, 180, 255, 0.5);
+  --glow-effect: 0 0 15px rgba(0, 180, 255, 0.7);
+  --gradient-primary: linear-gradient(135deg, #00b4ff 0%, #0066ff 100%);
+  --gradient-secondary: linear-gradient(135deg, #00ffea 0%, #00b4ff 100%);
 }
 
 body {
@@ -26,7 +28,13 @@ body {
   overflow-x: hidden;
   background-image: 
     radial-gradient(circle at 10% 20%, rgba(0, 180, 255, 0.1) 0%, transparent 20%),
-    radial-gradient(circle at 90% 80%, rgba(0, 255, 234, 0.1) 0%, transparent 20%);
+    radial-gradient(circle at 90% 80%, rgba(0, 255, 234, 0.1) 0%, transparent 20%),
+    linear-gradient(rgba(0, 11, 33, 0.8), rgba(0, 11, 33, 0.8)),
+    repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0, 180, 255, 0.05) 2px, rgba(0, 180, 255, 0.05) 4px),
+    repeating-linear-gradient(90deg, transparent, transparent 2px, rgba(0, 180, 255, 0.05) 2px, rgba(0, 180, 255, 0.05) 4px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 20px 20px, 20px 20px;
+  background-position: 0 0, 0 0, 0 0, 0 0, 0 0;
+  background-blend-mode: overlay, overlay, normal, overlay, overlay;
 }
 
 /* 背景渐变效果 */
@@ -44,6 +52,8 @@ body {
   transition: all 0.3s ease;
   position: relative;
   overflow: hidden;
+  border-top: 1px solid rgba(0, 180, 255, 0.5);
+  border-left: 1px solid rgba(0, 180, 255, 0.3);
 }
 
 .glass-card::before {
@@ -53,13 +63,24 @@ body {
   left: 0;
   right: 0;
   height: 1px;
-  background: linear-gradient(90deg, transparent, var(--primary-color), transparent);
+  background: var(--gradient-primary);
   animation: glow 3s ease-in-out infinite;
 }
 
+.glass-card::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--gradient-secondary);
+  animation: glow 3s ease-in-out infinite reverse;
+}
+
 .glass-card:hover {
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4), 0 0 15px rgba(0, 180, 255, 0.7);
-  border-color: rgba(0, 180, 255, 0.6);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4), 0 0 20px rgba(0, 180, 255, 0.8);
+  border-color: rgba(0, 180, 255, 0.8);
   transform: translateY(-2px);
 }
 
@@ -72,7 +93,13 @@ body {
   display: flex;
   align-items: center;
   gap: 8px;
-  text-shadow: 0 0 5px rgba(0, 180, 255, 0.5);
+  text-shadow: 0 0 10px rgba(0, 180, 255, 0.7);
+  background: var(--gradient-primary);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  position: relative;
+  z-index: 1;
 }
 
 /* 数据卡片 */
@@ -84,6 +111,9 @@ body {
   transition: all 0.3s ease;
   position: relative;
   overflow: hidden;
+  border-top: 1px solid rgba(0, 180, 255, 0.4);
+  border-left: 1px solid rgba(0, 180, 255, 0.2);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2), 0 0 5px rgba(0, 180, 255, 0.2);
 }
 
 .data-card::after {
@@ -93,7 +123,7 @@ body {
   left: 0;
   right: 0;
   height: 2px;
-  background: linear-gradient(90deg, transparent, var(--primary-color), transparent);
+  background: var(--gradient-primary);
   transform: scaleX(0);
   transition: transform 0.3s ease;
 }
@@ -101,7 +131,7 @@ body {
 .data-card:hover {
   border-color: var(--primary-color);
   transform: translateY(-2px);
-  box-shadow: 0 4px 15px rgba(0, 180, 255, 0.3);
+  box-shadow: 0 4px 15px rgba(0, 180, 255, 0.4), 0 0 10px rgba(0, 180, 255, 0.3);
 }
 
 .data-card:hover::after {
@@ -114,8 +144,12 @@ body {
   font-weight: 700;
   color: var(--primary-color);
   margin-top: 8px;
-  text-shadow: 0 0 8px rgba(0, 180, 255, 0.6);
+  text-shadow: 0 0 12px rgba(0, 180, 255, 0.8);
   font-family: 'Orbitron', monospace;
+  background: var(--gradient-primary);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
 
 .data-label {
@@ -123,6 +157,7 @@ body {
   color: var(--text-muted);
   text-transform: uppercase;
   letter-spacing: 0.5px;
+  text-shadow: 0 0 5px rgba(0, 180, 255, 0.5);
 }
 
 /* 图表容器 */
@@ -136,7 +171,7 @@ body {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   grid-template-rows: repeat(2, 1fr);
-  gap: 6px;
+  gap: 8px;
   height: 100%;
   width: 100%;
   min-height: 300px;
@@ -150,18 +185,20 @@ body {
   background: rgba(0, 11, 33, 0.8);
   border: 1px solid var(--border-color);
   transition: all 0.3s ease;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2), 0 0 5px rgba(0, 180, 255, 0.2);
   height: 100%;
   width: 100%;
   aspect-ratio: 16 / 9; /* 1280×720的宽高比 */
   display: flex;
   flex-direction: column;
+  border-top: 1px solid rgba(0, 180, 255, 0.4);
+  border-left: 1px solid rgba(0, 180, 255, 0.2);
 }
 
 .monitor-item:hover {
   border-color: var(--primary-color);
   transform: scale(1.02);
-  box-shadow: 0 4px 20px rgba(0, 180, 255, 0.4);
+  box-shadow: 0 4px 20px rgba(0, 180, 255, 0.4), 0 0 15px rgba(0, 180, 255, 0.5);
 }
 
 /* 告警列表 */
@@ -173,18 +210,20 @@ body {
 }
 
 .alarm-list::-webkit-scrollbar {
-  width: 4px;
+  width: 6px;
 }
 
 .alarm-list::-webkit-scrollbar-track {
   background: var(--background-color);
-  border-radius: 2px;
+  border-radius: 3px;
+  box-shadow: inset 0 0 5px rgba(0, 180, 255, 0.1);
 }
 
 .alarm-list::-webkit-scrollbar-thumb {
-  background: var(--primary-color);
-  border-radius: 2px;
-  box-shadow: 0 0 5px rgba(0, 180, 255, 0.5);
+  background: var(--gradient-primary);
+  border-radius: 3px;
+  box-shadow: 0 0 10px rgba(0, 180, 255, 0.7);
+  border: 1px solid rgba(0, 180, 255, 0.3);
 }
 
 /* 告警项 */
@@ -197,6 +236,9 @@ body {
   transition: all 0.3s ease;
   position: relative;
   overflow: hidden;
+  border-top: 1px solid rgba(0, 180, 255, 0.3);
+  border-left: 1px solid rgba(0, 180, 255, 0.2);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2), 0 0 4px rgba(0, 180, 255, 0.1);
 }
 
 .alarm-item::before {
@@ -206,14 +248,16 @@ body {
   top: 0;
   bottom: 0;
   width: 3px;
-  background: var(--primary-color);
+  background: var(--gradient-primary);
   transform: scaleY(0);
   transition: transform 0.3s ease;
+  box-shadow: 0 0 10px rgba(0, 180, 255, 0.7);
 }
 
 .alarm-item:hover {
   border-color: var(--primary-color);
-  box-shadow: 0 4px 15px rgba(0, 180, 255, 0.3);
+  box-shadow: 0 4px 15px rgba(0, 180, 255, 0.4), 0 0 10px rgba(0, 180, 255, 0.3);
+  transform: translateY(-1px);
 }
 
 .alarm-item:hover::before {
@@ -231,33 +275,68 @@ body {
   background: rgba(0, 180, 255, 0.1);
   color: var(--primary-color);
   border: 1px solid var(--primary-color);
+  position: relative;
+  overflow: hidden;
+}
+
+.btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(0, 180, 255, 0.3), transparent);
+  transition: left 0.6s ease;
 }
 
 .btn:hover {
   background: rgba(0, 180, 255, 0.2);
-  box-shadow: 0 0 10px rgba(0, 180, 255, 0.5);
+  box-shadow: 0 0 15px rgba(0, 180, 255, 0.7);
   transform: translateY(-1px);
+  border-color: var(--accent-color);
+}
+
+.btn:hover::before {
+  left: 100%;
 }
 
 .btn-primary {
-  background: var(--primary-color);
+  background: var(--gradient-primary);
   color: white;
   border-color: var(--primary-color);
+  box-shadow: 0 0 10px rgba(0, 180, 255, 0.5);
 }
 
 .btn-primary:hover {
-  background: #0099e6;
-  box-shadow: 0 0 15px rgba(0, 180, 255, 0.7);
+  background: var(--gradient-secondary);
+  box-shadow: 0 0 20px rgba(0, 180, 255, 0.8);
+  border-color: var(--accent-color);
 }
 
 /* 状态指示器 */
 .status-indicator {
-  width: 8px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
   display: inline-block;
   margin-right: 6px;
-  box-shadow: 0 0 8px currentColor;
+  box-shadow: 0 0 12px currentColor, 0 0 20px currentColor;
+  position: relative;
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+.status-indicator::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  right: -2px;
+  bottom: -2px;
+  background: currentColor;
+  border-radius: 50%;
+  opacity: 0.3;
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite reverse;
 }
 
 .status-online {
