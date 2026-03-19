@@ -5,19 +5,22 @@
         <span class="iconify text-red-500 animate-ping" data-icon="material-symbols:warning-rounded"></span>
         <span>{{ config.title }}</span>
       </div>
-      <span v-if="config.live" class="text-[10px] font-mono text-red-400">LIVE STREAMS</span>
+      <div class="flex items-center gap-2">
+        <span v-if="config.live" class="text-[10px] font-mono text-red-400">LIVE STREAMS</span>
+        <span v-if="loading" class="text-[10px] text-cyan-400 animate-pulse">加载中...</span>
+      </div>
     </div>
     <div class="flex-1 overflow-y-auto alarm-list space-y-3 pr-1">
       <!-- 直接显示告警列表 -->
-      <div v-for="(alarm, index) in alarms" :key="index" class="alarm-item">
+      <div v-for="(alarm, index) in alarms" :key="`${alarm.camera_id}-${alarm.timestamp}`" class="alarm-item">
         <div class="absolute top-0 right-0 p-1 bg-red-600">
           <span class="text-[8px] font-bold text-white uppercase tracking-tighter">
             严重告警
           </span>
         </div>
         <div class="flex items-start gap-3">
-          <div class="w-10 h-10 bg-slate-800 rounded flex flex-none overflow-hidden">
-            <img :alt="alarm.camera_name" class="object-cover w-full h-full" :src="alarm.image_path || 'https://modao.cc/agent/placeholder.svg'"/>
+          <div class="w-16 h-10 bg-slate-800 rounded flex flex-none overflow-hidden">
+            <img :alt="alarm.camera_name" class="object-cover w-full h-full" :src="alarm.image_path || 'https://modao.cc/agent/placeholder.svg'" loading="lazy"/>
           </div>
           <div class="flex-1">
             <p class="text-[11px] font-bold text-red-400">
@@ -25,19 +28,29 @@
             </p>
             <p class="text-[10px] text-slate-400 mt-1">设备: {{ alarm.camera_name }}</p>
             <p class="text-[10px] text-slate-400 mt-1">检测目标数: {{ alarm.target_count }}</p>
-            <p class="text-[10px] text-slate-400 mt-1">持续时间: {{ alarm.duration.toFixed(2) }}秒</p>
+            <p class="text-[10px] text-slate-400 mt-1">持续时间: {{ formatDuration(alarm.duration) }}</p>
             <p class="text-[10px] text-slate-500 font-mono mt-0.5">{{ formatTime(alarm.timestamp) }}</p>
           </div>
         </div>
         <div class="mt-2 flex justify-end gap-2">
           <button class="btn">即刻处置</button>
-          <button class="btn btn-primary">查看录像</button>
+          <button class="btn btn-primary" @click="playVideo(alarm.video_path)">查看录像</button>
         </div>
       </div>
       
       <!-- 无告警提示 -->
-      <div v-if="alarms.length === 0" class="flex items-center justify-center h-40">
+      <div v-if="alarms.length === 0 && !loading" class="flex items-center justify-center h-40">
         <p class="text-sm text-slate-500">暂无告警信息</p>
+      </div>
+      
+      <!-- 加载中提示 -->
+      <div v-if="loading" class="flex items-center justify-center h-40">
+        <p class="text-sm text-cyan-400 animate-pulse">正在加载告警信息...</p>
+      </div>
+      
+      <!-- 错误提示 -->
+      <div v-if="error && alarms.length === 0" class="flex items-center justify-center h-40">
+        <p class="text-sm text-red-400">{{ error }}</p>
       </div>
     </div>
   </div>
@@ -56,76 +69,55 @@ const props = defineProps({
   }
 });
 
-// 直接初始化告警数据
-const alarms = ref([
-  {
-    camera_id: 1,
-    camera_name: "Camera 1",
-    timestamp: "2026-03-16T15:13:18.516003",
-    image_path: "alarm_records/cam0/alarm_20260316_151318.jpg",
-    video_path: "alarm_records/cam0/alarm_20260316_151318.mp4",
-    target_count: 2,
-    boxes: [[100, 200, 300, 400]],
-    duration: 2.389173746109009
-  },
-  {
-    camera_id: 1,
-    camera_name: "Camera 1",
-    timestamp: "2026-03-16T14:45:32.123456",
-    image_path: "alarm_records/cam0/alarm_20260316_144532.jpg",
-    video_path: "alarm_records/cam0/alarm_20260316_144532.mp4",
-    target_count: 1,
-    boxes: [[150, 250, 350, 450]],
-    duration: 1.876543219876543
-  },
-  {
-    camera_id: 2,
-    camera_name: "Camera 2",
-    timestamp: "2026-03-16T13:22:45.678901",
-    image_path: "alarm_records/cam1/alarm_20260316_132245.jpg",
-    video_path: "alarm_records/cam1/alarm_20260316_132245.mp4",
-    target_count: 3,
-    boxes: [[100, 200, 300, 400], [150, 250, 350, 450], [200, 300, 400, 500]],
-    duration: 3.141592653589793
-  }
-]);
+// 告警数据状态
+const alarms = ref([]);
+const loading = ref(false);
+const error = ref('');
 
-console.log('初始告警数据:', alarms.value);
-console.log('告警数量:', alarms.value.length);
+console.log('AlarmList组件初始化');
 
-// 格式化时间戳（显示本地时间）
+// 格式化时间戳（显示API返回的原始时间）
 function formatTime(timestamp) {
+  if (!timestamp) return '无时间数据';
+  
+  // 直接解析API返回的alarmTime字段，不做时区转换
   const date = new Date(timestamp);
-  // 检查时间是否合理（不超过当前时间太多）
-  const now = new Date();
-  const diff = date - now;
-  const maxDiff = 24 * 60 * 60 * 1000; // 24小时
   
-  if (diff > maxDiff) {
-    // 如果时间超过当前时间太多，使用当前时间
-    return now.toLocaleString('zh-CN', {
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit'
-    });
-  }
-  
+  // 确保正确处理带有时区信息的时间字符串
   return date.toLocaleString('zh-CN', {
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
     hour: '2-digit',
     minute: '2-digit',
-    second: '2-digit'
+    second: '2-digit',
+    timeZone: 'UTC' // 使用UTC时区，确保与API返回的时间一致
   });
+}
+
+// 格式化持续时间
+function formatDuration(duration) {
+  if (duration === undefined || duration === null) return '0秒';
+  return `${Number(duration).toFixed(2)}秒`;
+}
+
+// 播放视频
+function playVideo(videoUrl) {
+  if (!videoUrl) {
+    alert('视频链接不存在');
+    return;
+  }
+  
+  // 打开新窗口播放视频
+  window.open(videoUrl, '_blank');
 }
 
 // 从API获取告警信息
 async function fetchAlarms() {
   console.log('fetchAlarms函数被调用');
+  loading.value = true;
+  error.value = '';
+  
   try {
     console.log('开始获取告警信息...');
     console.log('API地址:', 'http://192.168.137.5:8896/api/alarm/list');
@@ -134,7 +126,6 @@ async function fetchAlarms() {
     const response = await fetch('/api/alarm/list');
     
     console.log('API响应状态:', response.status);
-    console.log('API响应头:', response.headers);
     
     if (!response.ok) {
       throw new Error(`网络响应错误: ${response.status}`);
@@ -158,11 +149,16 @@ async function fetchAlarms() {
         duration: record.duration
       }));
       
+      // 按告警时间降序排序，获取最新的10条记录
+      const sortedAlarms = convertedAlarms
+        .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))
+        .slice(0, 10);
+      
       // 去重处理，基于时间戳和摄像头ID
       const uniqueAlarms = [];
       const seen = new Set();
       
-      convertedAlarms.forEach(alarm => {
+      sortedAlarms.forEach(alarm => {
         const key = `${alarm.camera_id}-${alarm.timestamp}`;
         if (!seen.has(key)) {
           seen.add(key);
@@ -171,33 +167,36 @@ async function fetchAlarms() {
       });
       
       console.log('转换后的数据:', convertedAlarms);
+      console.log('排序后的数据:', sortedAlarms);
       console.log('去重后的数据:', uniqueAlarms);
       alarms.value = uniqueAlarms;
       console.log('API数据获取完成，告警数量:', uniqueAlarms.length);
     } else {
       console.error('API返回数据格式错误:', data);
+      error.value = '数据格式错误';
     }
-  } catch (error) {
-    console.error('获取告警信息失败:', error);
-    console.error('错误堆栈:', error.stack);
+  } catch (errorObj) {
+    console.error('获取告警信息失败:', errorObj);
+    error.value = `获取数据失败: ${errorObj.message}`;
+  } finally {
+    loading.value = false;
   }
 }
 
 // 组件挂载时获取数据
 onMounted(() => {
   console.log('AlarmList组件挂载');
-  console.log('挂载时告警数量:', alarms.value.length);
   
   // 立即从API获取数据
   console.log('准备调用fetchAlarms函数');
   fetchAlarms();
   
-  // 每5秒自动刷新数据
-  console.log('设置定时器，每5秒刷新一次数据');
+  // 每10秒自动刷新数据
+  console.log('设置定时器，每10秒刷新一次数据');
   setInterval(() => {
     console.log('定时器触发，调用fetchAlarms函数');
     fetchAlarms();
-  }, 5000);
+  }, 10000);
 });
 </script>
 
