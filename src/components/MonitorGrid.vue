@@ -17,7 +17,7 @@
     <div class="flex-1 p-4">
       <!-- 放大状态 -->
       <div v-if="isZoomed && zoomedCameraId" class="w-full h-full">
-        <div class="w-full h-full monitor-item">
+        <div class="w-full h-full monitor-item" @dblclick="zoomOut">
           <template v-if="getCameraById(zoomedCameraId).status === 'offline'">
             <div class="flex flex-col items-center justify-center h-full">
               <span class="iconify text-3xl text-slate-700" data-icon="material-symbols:video-camera-back-rounded"></span>
@@ -46,18 +46,14 @@
                 <span v-else-if="getCameraById(zoomedCameraId).status === 'alarm'" class="text-[8px] font-mono text-red-500 animate-pulse">ALARM !!</span>
               </div>
             </div>
-            <!-- 控制层 -->
-            <div class="absolute inset-0 bg-cyan-900/20 backdrop-blur-[1px] flex items-center justify-center gap-3 opacity-0 hover:opacity-100 transition duration-300">
-              <button class="p-2 bg-cyan-600 rounded-full shadow-lg hover:bg-cyan-500" @click="zoomOut"><span class="iconify" data-icon="mdi:magnify-minus-outline"></span></button>
-              <button class="p-2 bg-cyan-600 rounded-full shadow-lg hover:bg-cyan-500"><span class="iconify" data-icon="mdi:history"></span></button>
-            </div>
+
           </template>
         </div>
       </div>
       
       <!-- 网格状态 -->
       <div v-else class="monitor-grid">
-        <div v-for="camera in config.cameras.slice(0, 4)" :key="camera.id" class="monitor-item">
+        <div v-for="camera in config.cameras.slice(0, 4)" :key="camera.id" class="monitor-item" @dblclick="zoomIn(camera.id)">
           <template v-if="camera.status === 'offline'">
             <div class="flex flex-col items-center justify-center h-full">
               <span class="iconify text-3xl text-slate-700" data-icon="material-symbols:video-camera-back-rounded"></span>
@@ -86,11 +82,7 @@
                 <span v-else-if="camera.status === 'alarm'" class="text-[8px] font-mono text-red-500 animate-pulse">ALARM !!</span>
               </div>
             </div>
-            <!-- 控制层 -->
-            <div class="absolute inset-0 bg-cyan-900/20 backdrop-blur-[1px] flex items-center justify-center gap-3 opacity-0 hover:opacity-100 transition duration-300">
-              <button class="p-2 bg-cyan-600 rounded-full shadow-lg hover:bg-cyan-500" @click="zoomIn(camera.id)"><span class="iconify" data-icon="mdi:magnify-plus-outline"></span></button>
-              <button class="p-2 bg-cyan-600 rounded-full shadow-lg hover:bg-cyan-500"><span class="iconify" data-icon="mdi:history"></span></button>
-            </div>
+
           </template>
         </div>
       </div>
