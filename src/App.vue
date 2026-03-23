@@ -1,7 +1,7 @@
 <template>
   <div class="bg-gradient min-h-screen font-sans overflow-hidden">
     <!-- 顶部标题栏 -->
-    <HeaderBar :config="config.header" />
+    <HeaderBar :config="config.header" @show-manual="showManual = true" />
     
     <!-- 主容器 -->
     <main class="flex flex-col md:flex-row gap-4 p-4 h-[calc(100vh-64px)] overflow-hidden">
@@ -23,18 +23,25 @@
         <OperationNav :config="config.operations" />
       </section>
     </main>
+    
+    <!-- 员工注意手册组件 -->
+    <EmployeeManual :show="showManual" @close="showManual = false" />
   </div>
 </template>
 
 <script setup>
 import { ref } from 'vue';
-import HeaderBar from './components/HeaderBar.vue';
+import HeaderBar from './components/HeaderBar/HeaderBar.vue';
 import TodayStats from './components/TodayStats.vue';
 import TrendChart from './components/TrendChart.vue';
 import DeviceStatus from './components/DeviceStatus.vue';
-import MonitorGrid from './components/MonitorGrid.vue';
+import MonitorGrid from './components/MonitorGrid/MonitorGrid.vue';
 import AlarmList from './components/AlarmList.vue';
 import OperationNav from './components/OperationNav.vue';
+import EmployeeManual from './components/HeaderBar/EmployeeManual.vue';
+
+// 员工注意手册弹窗状态
+const showManual = ref(false);
 
 // 配置对象，可用于配置所有页面元素
 const config = ref({
@@ -73,7 +80,7 @@ const config = ref({
     }
   },
   monitor: {
-    title: '全站实时视频监控网格 (2×2)',
+    title: '全站实时视频监控网格',
     encoding: 'H.265+ 编码',
     gridSize: 4,
     cameras: [

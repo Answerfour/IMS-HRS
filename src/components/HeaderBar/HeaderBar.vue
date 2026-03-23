@@ -19,6 +19,11 @@
           <p class="text-[10px] text-slate-400">{{ config.systemStatus }}</p>
         </div>
       </div>
+      <!-- 员工注意手册按钮 -->
+      <button class="btn" @click="$emit('show-manual')">
+        <span class="iconify mr-1" data-icon="material-symbols:menu-book-rounded"></span>
+        员工手册
+      </button>
     </div>
   </header>
 </template>
@@ -35,6 +40,8 @@ const props = defineProps({
     })
   }
 });
+
+const emit = defineEmits(['show-manual']);
 
 const currentTime = ref('');
 let timeInterval = null;
