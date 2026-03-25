@@ -102,9 +102,9 @@ const config = ref({
     title: '今日检测数据统计',
     items: [
       { label: '今日告警总数', value: '5,842', color: '#6366f1' },
-      { label: '区域入侵检测', value: '5,790', color: '#10b981' },
-      { label: '进站X人流密度', value: '52', color: '#ef4444' },
-      { label: '出站X人流密度', value: '99.4%', color: '#f59e0b' }
+      { label: '区域入侵检测', value: '0', color: '#10b981' },
+      { label: '进站X人流密度', value: '0', color: '#ef4444' },
+      { label: '出站X人流密度', value: '0', color: '#f59e0b' }
     ]
   },
   charts: {
