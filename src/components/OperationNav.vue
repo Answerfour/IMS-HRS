@@ -34,13 +34,13 @@ const props = defineProps({
         },
         {
           id: 3,
-          name: 'AI 模型管理',
+          name: '待测试',
           icon: 'material-symbols:psychology-rounded',
           link: '#'
         },
         {
           id: 4,
-          name: '全局系统配置',
+          name: '系统配置',
           icon: 'material-symbols:settings-applications-rounded',
           link: '#'
         }

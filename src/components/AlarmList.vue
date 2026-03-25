@@ -12,15 +12,16 @@
     </div>
     <div class="flex-1 overflow-y-auto alarm-list space-y-3 pr-1">
       <!-- 直接显示告警列表 -->
-      <div v-for="(alarm, index) in alarms" :key="`${alarm.camera_id}-${alarm.timestamp}`" class="alarm-item">
-        <div class="absolute top-0 right-0 p-1 bg-red-600">
+      <div v-for="(alarm, index) in alarms" :key="`${alarm.camera_id}-${alarm.timestamp}`" class="alarm-item relative">
+        <!-- 闪烁的告警提示 -->
+        <div v-if="!alarm.handled" class="absolute top-0 right-0 p-1 bg-red-600 animate-blink">
           <span class="text-[8px] font-bold text-white uppercase tracking-tighter">
             严重告警
           </span>
         </div>
         <div class="flex items-start gap-3">
-          <div class="w-16 h-10 bg-slate-800 rounded flex flex-none overflow-hidden">
-            <img :alt="alarm.camera_name" class="object-cover w-full h-full" :src="alarm.image_path || 'https://modao.cc/agent/placeholder.svg'" loading="lazy"/>
+          <div class="w-16 h-10 bg-slate-800 rounded flex flex-none overflow-hidden flex items-center justify-center">
+            <span class="text-xs text-slate-400">点击查看图片</span>
           </div>
           <div class="flex-1">
             <p class="text-[11px] font-bold text-red-400">
@@ -33,7 +34,7 @@
           </div>
         </div>
         <div class="mt-2 flex justify-end gap-2">
-          <button class="btn">即刻处置</button>
+          <button class="btn" @click="handleAlarm(alarm)">即刻处置</button>
           <button class="btn btn-primary" @click="playVideo(alarm.video_path)">查看录像</button>
         </div>
       </div>
@@ -51,6 +52,22 @@
       <!-- 错误提示 -->
       <div v-if="error && alarms.length === 0" class="flex items-center justify-center h-40">
         <p class="text-sm text-red-400">{{ error }}</p>
+      </div>
+    </div>
+    
+    <!-- 图片弹窗 -->
+    <div v-if="showImageModal" class="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
+      <div class="glass-card max-w-2xl max-h-[80vh] flex flex-col">
+        <div class="bg-slate-900/60 p-4 border-b border-cyan-500/30 flex items-center justify-between">
+          <h2 class="text-sm font-bold tracking-tight">告警图片</h2>
+          <button class="w-8 h-8 rounded bg-cyan-900/60 border border-cyan-400 hover:bg-cyan-600 flex items-center justify-center text-sm text-cyan-300 transition-all shadow-[0_0_8px_rgba(0,180,255,0.5)]" @click="showImageModal = false">
+            <span class="iconify" data-icon="material-symbols:close-rounded"></span>
+          </button>
+        </div>
+        <div class="flex-1 p-4 flex items-center justify-center">
+          <img v-if="currentImage" :src="currentImage" :alt="'告警图片'" class="max-w-full max-h-[60vh] object-contain" />
+          <p v-else class="text-sm text-slate-400">无图片信息</p>
+        </div>
       </div>
     </div>
   </div>
@@ -73,6 +90,10 @@ const props = defineProps({
 const alarms = ref([]);
 const loading = ref(false);
 const error = ref('');
+
+// 图片弹窗状态
+const showImageModal = ref(false);
+const currentImage = ref('');
 
 console.log('AlarmList组件初始化');
 
@@ -108,6 +129,20 @@ function playVideo(videoUrl) {
   
   // 打开新窗口播放视频
   window.open(videoUrl, '_blank');
+}
+
+// 处理告警
+function handleAlarm(alarm) {
+  // 标记告警为已处理
+  alarm.handled = true;
+  
+  // 显示图片弹窗
+  if (alarm.image_path) {
+    currentImage.value = alarm.image_path;
+    showImageModal.value = true;
+  } else {
+    alert('无图片信息');
+  }
 }
 
 // 从API获取告警信息
@@ -199,4 +234,17 @@ onMounted(() => {
 </script>
 
 <style scoped>
+/* 闪烁动画 */
+@keyframes blink {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+.animate-blink {
+  animation: blink 1s infinite;
+}
 </style>
