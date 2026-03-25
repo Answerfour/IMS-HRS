@@ -62,8 +62,8 @@ async function fetchAllAlarms() {
     console.log('API返回数据:', data);
     
     // 解析数据并更新今日告警总数
-    if (data.code === 200 && data.data) {
-      const totalAlarms = data.data.total || 0;
+    if (data.code === 200) {
+      const totalAlarms = data.total || 0;
       console.log('报警信息总数:', totalAlarms);
       
       // 更新今日告警总数
