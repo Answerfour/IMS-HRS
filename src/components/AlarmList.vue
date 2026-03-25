@@ -82,16 +82,14 @@ function formatTime(timestamp) {
   
   // 直接解析API返回的alarmTime字段，不做时区转换
   const date = new Date(timestamp);
-  
-  // 确保正确处理带有时区信息的时间字符串
+  // 确保正确处理时间字符串，使用本地时间显示
   return date.toLocaleString('zh-CN', {
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
     hour: '2-digit',
     minute: '2-digit',
-    second: '2-digit',
-    timeZone: 'UTC' // 使用UTC时区，确保与API返回的时间一致
+    second: '2-digit'
   });
 }
 
