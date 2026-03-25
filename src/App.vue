@@ -30,7 +30,7 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { ref, onMounted } from 'vue';
 import HeaderBar from './components/HeaderBar/HeaderBar.vue';
 import TodayStats from './components/TodayStats.vue';
 import TrendChart from './components/TrendChart.vue';
@@ -42,6 +42,55 @@ import EmployeeManual from './components/HeaderBar/EmployeeManual.vue';
 
 // 员工注意手册弹窗状态
 const showManual = ref(false);
+
+// 从API获取所有报警信息并更新今日告警总数
+async function fetchAllAlarms() {
+  try {
+    console.log('开始获取所有报警信息...');
+    console.log('API地址:', 'http://192.168.137.5:8896/api/alarm/all');
+    
+    // 调用API（使用相对路径，通过Vite代理转发）
+    const response = await fetch('/api/alarm/all');
+    
+    console.log('API响应状态:', response.status);
+    
+    if (!response.ok) {
+      throw new Error(`网络响应错误: ${response.status}`);
+    }
+    
+    const data = await response.json();
+    console.log('API返回数据:', data);
+    
+    // 解析数据并更新今日告警总数
+    if (data.code === 200 && data.data) {
+      const totalAlarms = data.data.total || 0;
+      console.log('报警信息总数:', totalAlarms);
+      
+      // 更新今日告警总数
+      const todayAlarmItem = config.value.stats.items.find(item => item.label === '今日告警总数');
+      if (todayAlarmItem) {
+        todayAlarmItem.value = totalAlarms.toLocaleString();
+        console.log('已更新今日告警总数:', todayAlarmItem.value);
+      }
+    } else {
+      console.error('API返回数据格式错误:', data);
+    }
+  } catch (errorObj) {
+    console.error('获取所有报警信息失败:', errorObj);
+  }
+}
+
+// 组件挂载时获取所有报警信息
+onMounted(() => {
+  console.log('App组件挂载，调用fetchAllAlarms函数');
+  fetchAllAlarms();
+  
+  // 每30秒自动刷新数据
+  setInterval(() => {
+    console.log('定时器触发，调用fetchAllAlarms函数');
+    fetchAllAlarms();
+  }, 30000);
+});
 
 // 配置对象，可用于配置所有页面元素
 const config = ref({
