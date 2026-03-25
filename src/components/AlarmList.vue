@@ -20,9 +20,7 @@
           </span>
         </div>
         <div class="flex items-start gap-3">
-          <div class="w-16 h-10 bg-slate-800 rounded flex flex-none overflow-hidden flex items-center justify-center">
-            <span class="text-xs text-slate-400">点击查看图片</span>
-          </div>
+          <div class="w-16 h-10 bg-slate-800 rounded flex flex-none overflow-hidden"></div>
           <div class="flex-1">
             <p class="text-[11px] font-bold text-red-400">
               摄像头 {{ alarm.camera_name }} 检测到异常
