@@ -26,6 +26,7 @@
 <script setup>
 import { ref, onMounted, watch, onUnmounted } from 'vue';
 
+
 console.log('VideoPlayer component script loaded');
 console.log('flvjs available:', typeof flvjs !== 'undefined');
 
@@ -40,7 +41,7 @@ const props = defineProps({
   },
   fallbackImage: {
     type: String,
-    default: ''
+    default: '/images/placeholder.svg'
   },
   altText: {
     type: String,

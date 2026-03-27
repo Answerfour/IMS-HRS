@@ -196,7 +196,7 @@ async function fetchCameras() {
           name: camera.cameraName,
           status: camera.status,
           stream: existingCamera.stream || '',
-          image: existingCamera.image || 'https://modao.cc/agent/placeholder.svg',
+          image: existingCamera.image || '/images/placeholder.svg',
           error: existingCamera.error || ''
         };
       });
@@ -229,26 +229,26 @@ function useDefaultCameras() {
       name: 'CAM_01 进站大厅 A',
       status: 'recording',
       stream: '/live/cam1.live.flv',
-      image: 'https://modao.cc/agent-py/media/generated_images/2026-03-11/32be959368a94e12a96f1f82bde661d5.jpg',
+      image: '/images/placeholder.svg',
     },
     {
       id: 2,
       name: 'CAM_02 北候车厅 2F',
       status: 'recording',
       stream: '/live/cam2.live.flv',
-      image: 'https://modao.cc/agent-py/media/generated_images/2026-03-11/007de72671174ba08a50a3e95d913e0a.jpg',
+      image: '/images/placeholder.svg',
     },
     {
       id: 3,
       name: 'CAM_03 3号月台-地磁端',
       status: 'normal',
-      image: 'https://modao.cc/agent-py/media/generated_images/2026-03-11/b869bc5d045c4b1198492e07670dd51a.jpg'
+      image: '/images/placeholder.svg'
     },
     {
       id: 4,
       name: 'CAM_04 4号月台-进站向',
       status: 'normal',
-      image: 'https://modao.cc/agent-py/media/generated_images/2026-03-11/d29de83f31844cbe8db66a5d835251a1.jpg'
+      image: '/images/placeholder.svg'
     }
   ];
 }
