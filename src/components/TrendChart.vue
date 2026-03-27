@@ -2,7 +2,7 @@
   <div class="glass-card p-4 flex-1 flex flex-col min-h-0">
     <div class="section-title justify-between items-center">
       <div class="flex items-center gap-2">
-        <span class="iconify text-cyan-400" data-icon="icon-park-solid:trend-two"></span>
+        <Icon icon="icon-park-solid:trend-two" class="text-cyan-400" />
         <span>{{ config.title }}</span>
       </div>
       <div v-if="loading" class="text-[10px] text-cyan-400 animate-pulse">加载中...</div>
@@ -18,6 +18,7 @@
 <script setup>
 import { ref, onMounted, onUnmounted, nextTick } from 'vue';
 import * as echarts from 'echarts';
+import { Icon } from '@iconify/vue';
 
 const props = defineProps({
   config: {

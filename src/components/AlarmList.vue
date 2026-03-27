@@ -2,7 +2,7 @@
   <div class="glass-card p-4 flex-1 flex flex-col min-h-0">
     <div class="section-title justify-between items-center">
       <div class="flex items-center gap-2">
-        <span class="iconify text-red-500 animate-ping" data-icon="material-symbols:warning-rounded"></span>
+        <Icon icon="material-symbols:warning-rounded" class="text-red-500 animate-ping" />
         <span>{{ config.title }}</span>
       </div>
       <div class="flex items-center gap-2">
@@ -59,7 +59,7 @@
         <div class="bg-slate-900/60 p-4 border-b border-cyan-500/30 flex items-center justify-between">
           <h2 class="text-sm font-bold tracking-tight">告警图片</h2>
           <button class="w-8 h-8 rounded bg-cyan-900/60 border border-cyan-400 hover:bg-cyan-600 flex items-center justify-center text-sm text-cyan-300 transition-all shadow-[0_0_8px_rgba(0,180,255,0.5)]" @click="showImageModal = false">
-            <span class="iconify" data-icon="material-symbols:close-rounded"></span>
+            <Icon icon="material-symbols:close-rounded" />
           </button>
         </div>
         <div class="flex-1 p-4 flex items-center justify-center">
@@ -73,6 +73,7 @@
 
 <script setup>
 import { ref, onMounted } from 'vue';
+import { Icon } from '@iconify/vue';
 
 const props = defineProps({
   config: {

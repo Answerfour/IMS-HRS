@@ -1,12 +1,12 @@
 <template>
   <div class="glass-card p-4">
     <div class="section-title">
-      <span class="iconify text-cyan-400" data-icon="material-symbols:folder-managed-rounded"></span>
+      <Icon icon="material-symbols:folder-managed-rounded" class="text-cyan-400" />
       <span>{{ config.title }}</span>
     </div>
     <div class="grid grid-cols-2 gap-4">
       <a v-for="item in config.items" :key="item.id" :href="item.link" class="flex flex-col items-center justify-center p-4 bg-slate-800/30 border border-cyan-500/20 rounded hover:bg-cyan-900/30 transition-all hover:border-cyan-400 group">
-        <span class="iconify text-xl text-cyan-400 group-hover:scale-110 transition" :data-icon="item.icon"></span>
+        <Icon :icon="item.icon" class="text-xl text-cyan-400 group-hover:scale-110 transition" />
         <span class="text-[10px] mt-2 text-center">{{ item.name }}</span>
       </a>
     </div>
@@ -14,6 +14,8 @@
 </template>
 
 <script setup>
+import { Icon } from '@iconify/vue';
+
 const props = defineProps({
   config: {
     type: Object,

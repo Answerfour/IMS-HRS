@@ -2,7 +2,7 @@
   <div class="glass-card flex flex-col h-full overflow-hidden">
     <div class="bg-slate-900/60 p-4 border-b border-cyan-500/30 flex items-center justify-between">
       <div class="flex items-center gap-3">
-        <span class="iconify text-cyan-400" data-icon="material-symbols:videocam-rounded"></span>
+        <Icon icon="material-symbols:videocam-rounded" class="text-cyan-400" />
         <h2 class="text-sm font-bold tracking-tight">{{ config.title }}</h2>
       </div>
       <div class="flex items-center gap-4">
@@ -21,7 +21,7 @@
         <div class="w-full max-w-full aspect-video monitor-item" @dblclick="zoomOut">
           <template v-if="getCameraById(zoomedCameraId).status === 'offline'">
             <div class="flex flex-col items-center justify-center h-full">
-              <span class="iconify text-3xl text-slate-700" data-icon="material-symbols:video-camera-back-rounded"></span>
+              <Icon icon="material-symbols:video-camera-back-rounded" class="text-3xl text-slate-700" />
               <span class="text-[10px] text-slate-600 mt-2 italic font-mono uppercase tracking-widest leading-none">Signal Lost_{{ zoomedCameraId.toString().padStart(2, '0') }}</span>
               <span class="text-[8px] text-red-500 font-bold mt-1">{{ getCameraById(zoomedCameraId).error }}</span>
             </div>
@@ -64,7 +64,7 @@
         <div v-for="camera in cameras" :key="camera.id" class="monitor-item" @dblclick="zoomIn(camera.id)">
           <template v-if="camera.status === 'offline'">
             <div class="flex flex-col items-center justify-center h-full">
-              <span class="iconify text-3xl text-slate-700" data-icon="material-symbols:video-camera-back-rounded"></span>
+              <Icon icon="material-symbols:video-camera-back-rounded" class="text-3xl text-slate-700" />
               <span class="text-[10px] text-slate-600 mt-2 italic font-mono uppercase tracking-widest leading-none">Signal Lost_{{ camera.id.toString().padStart(2, '0') }}</span>
               <span class="text-[8px] text-red-500 font-bold mt-1">{{ camera.error }}</span>
             </div>
@@ -118,6 +118,7 @@
 <script setup>
 import { ref, onMounted } from 'vue';
 import VideoPlayer from './VideoPlayer.vue';
+import { Icon } from '@iconify/vue';
 
 console.log('MonitorGrid component script loaded');
 console.log('VideoPlayer imported:', typeof VideoPlayer !== 'undefined');

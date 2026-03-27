@@ -25,10 +25,7 @@
 
 <script setup>
 import { ref, onMounted, watch, onUnmounted } from 'vue';
-
-
-console.log('VideoPlayer component script loaded');
-console.log('flvjs available:', typeof flvjs !== 'undefined');
+import flvjs from 'flv.js';
 
 const props = defineProps({
   sourceUrl: {
@@ -63,11 +60,6 @@ function handleVideoError() {
 
 // 初始化FLV播放器
 function initFlvPlayer() {
-  console.log('Initializing FLV player for:', props.sourceUrl);
-  console.log('flvjs is available:', typeof flvjs !== 'undefined');
-  console.log('Video element available:', !!videoRef.value);
-  console.log('FLV is supported:', flvjs ? flvjs.isSupported() : false);
-  
   if (typeof flvjs === 'undefined') {
     console.error('flvjs is not loaded');
     handleVideoError();
@@ -75,32 +67,24 @@ function initFlvPlayer() {
   }
   
   if (flvPlayer) {
-    console.log('Destroying existing FLV player');
     flvPlayer.destroy();
   }
   
   if (videoRef.value && flvjs.isSupported()) {
-    console.log('Creating FLV player');
     flvPlayer = flvjs.createPlayer({
       type: 'flv',
       url: props.sourceUrl
     });
     
-    console.log('Attaching media element');
     flvPlayer.attachMediaElement(videoRef.value);
-    
-    console.log('Loading FLV stream');
     flvPlayer.load();
     
-    console.log('Playing FLV stream');
     flvPlayer.play().catch(error => {
       console.error('Error playing FLV stream:', error);
       handleVideoError();
     });
     
-    // 监听播放器事件
     flvPlayer.on(flvjs.Events.LOADED_METADATA, () => {
-      console.log('FLV metadata loaded successfully');
       hasError.value = false;
       showFallback.value = false;
     });
@@ -108,10 +92,6 @@ function initFlvPlayer() {
     flvPlayer.on(flvjs.Events.ERROR, (errType, errDetail) => {
       console.error('FLV player error:', errType, errDetail);
       handleVideoError();
-    });
-    
-    flvPlayer.on(flvjs.Events.STATISTICS_INFO, (stats) => {
-      console.log('FLV player stats:', stats);
     });
   } else {
     console.error('Cannot initialize FLV player:', {
@@ -124,11 +104,9 @@ function initFlvPlayer() {
 
 // 组件挂载时
 onMounted(() => {
-  console.log('VideoPlayer mounted for:', props.sourceUrl);
   if (props.sourceType === 'video/x-flv') {
     initFlvPlayer();
   } else {
-    // 非FLV格式，使用浏览器默认播放器
     if (videoRef.value) {
       videoRef.value.src = props.sourceUrl;
       videoRef.value.addEventListener('loadedmetadata', () => {

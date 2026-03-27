@@ -1,7 +1,7 @@
 <template>
   <div class="glass-card p-4 flex-1 flex flex-col min-h-0">
     <div class="section-title">
-      <span class="iconify text-cyan-400" data-icon="material-symbols:settings-input-component"></span>
+      <Icon icon="material-symbols:settings-input-component" class="text-cyan-400" />
       <span>{{ config.title }}</span>
     </div>
     <div ref="chartRef" class="chart-container"></div>
@@ -21,6 +21,7 @@
 <script setup>
 import { ref, onMounted, onUnmounted, nextTick } from 'vue';
 import * as echarts from 'echarts';
+import { Icon } from '@iconify/vue';
 
 const props = defineProps({
   config: {

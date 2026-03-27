@@ -32,13 +32,13 @@
 <script setup>
 import { ref, onMounted } from 'vue';
 import HeaderBar from './components/HeaderBar/HeaderBar.vue';
+import EmployeeManual from './components/HeaderBar/EmployeeManual.vue';
 import TodayStats from './components/TodayStats.vue';
 import TrendChart from './components/TrendChart.vue';
 import DeviceStatus from './components/DeviceStatus.vue';
 import MonitorGrid from './components/MonitorGrid/MonitorGrid.vue';
 import AlarmList from './components/AlarmList.vue';
 import OperationNav from './components/OperationNav.vue';
-import EmployeeManual from './components/HeaderBar/EmployeeManual.vue';
 
 // 员工注意手册弹窗状态
 const showManual = ref(false);
@@ -47,17 +47,13 @@ const showManual = ref(false);
 async function fetchAllAlarms() {
   try {
     console.log('开始获取所有报警信息...');
-    console.log('API地址:', 'http://192.168.137.5:8896/api/alarm/all');
-    
+    console.log('API地址:', 'http://localhost:8896/api/alarm/all');
     // 调用API（使用相对路径，通过Vite代理转发）
     const response = await fetch('/api/alarm/all');
-    
     console.log('API响应状态:', response.status);
-    
     if (!response.ok) {
       throw new Error(`网络响应错误: ${response.status}`);
     }
-    
     const data = await response.json();
     console.log('API返回数据:', data);
     
@@ -65,7 +61,6 @@ async function fetchAllAlarms() {
     if (data.code === 200) {
       const totalAlarms = data.total || 0;
       console.log('报警信息总数:', totalAlarms);
-      
       // 更新今日告警总数
       const todayAlarmItem = config.value.stats.items.find(item => item.label === '今日告警总数');
       if (todayAlarmItem) {
@@ -101,7 +96,7 @@ const config = ref({
   stats: {
     title: '今日检测数据统计',
     items: [
-      { label: '今日告警总数', value: '5,842', color: '#6366f1' },
+      { label: '今日告警总数', value: '0', color: '#6366f1' },
       { label: '区域入侵检测', value: '0', color: '#10b981' },
       { label: '进站X人流密度', value: '0', color: '#ef4444' },
       { label: '出站X人流密度', value: '0', color: '#f59e0b' }

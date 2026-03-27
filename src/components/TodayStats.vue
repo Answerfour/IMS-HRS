@@ -1,7 +1,7 @@
 <template>
   <div class="glass-card p-4">
     <div class="section-title">
-      <span class="iconify text-cyan-400" data-icon="fluent:data-usage-24-filled"></span>
+      <Icon icon="fluent:data-usage-24-filled" class="text-cyan-400" />
       <span>{{ config.title }}</span>
     </div>
     <div class="grid grid-cols-2 gap-4">
@@ -14,6 +14,8 @@
 </template>
 
 <script setup>
+import { Icon } from '@iconify/vue';
+
 const props = defineProps({
   config: {
     type: Object,

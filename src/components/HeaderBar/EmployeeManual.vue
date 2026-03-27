@@ -4,15 +4,15 @@
       <!-- 弹窗头部 -->
       <div class="bg-slate-900/60 p-4 border-b border-cyan-500/30 flex items-center justify-between">
         <div class="flex items-center gap-3">
-          <span class="iconify text-cyan-400" data-icon="material-symbols:menu-book-rounded"></span>
+          <Icon icon="material-symbols:menu-book-rounded" class="text-cyan-400" />
           <h2 class="text-sm font-bold tracking-tight">员工注意手册</h2>
         </div>
         <div class="flex items-center gap-2">
           <button class="w-8 h-8 rounded bg-cyan-900/60 border border-cyan-400 hover:bg-cyan-600 flex items-center justify-center text-sm text-cyan-300 transition-all shadow-[0_0_8px_rgba(0,180,255,0.5)]" @click="isMinimized = !isMinimized">
-            <span class="iconify" data-icon="material-symbols:minimize-rounded"></span>
+            <Icon icon="material-symbols:minimize-rounded" />
           </button>
           <button class="w-8 h-8 rounded bg-cyan-900/60 border border-cyan-400 hover:bg-cyan-600 flex items-center justify-center text-sm text-cyan-300 transition-all shadow-[0_0_8px_rgba(0,180,255,0.5)]" @click="$emit('close')">
-            <span class="iconify" data-icon="material-symbols:close-rounded"></span>
+            <Icon icon="material-symbols:close-rounded" />
           </button>
         </div>
       </div>
@@ -39,6 +39,7 @@
 <script setup>
 import { ref } from 'vue';
 import manualContent from '../../assets/data/employeeManual.js';
+import { Icon } from '@iconify/vue';
 
 const props = defineProps({
   show: {
