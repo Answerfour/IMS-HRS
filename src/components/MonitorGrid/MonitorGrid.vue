@@ -12,13 +12,27 @@
           <button class="w-6 h-6 rounded bg-cyan-600 border border-cyan-400 flex items-center justify-center text-xs">9</button>
           <button class="w-6 h-6 rounded bg-cyan-900/40 border border-cyan-500/30 hover:bg-cyan-600 flex items-center justify-center text-xs">16</button>
         </div>
+        <button 
+          v-if="isZoomed" 
+          class="text-[10px] px-3 py-1 rounded bg-green-600 hover:bg-green-500 text-white border border-green-400 flex items-center gap-1"
+          @click="startDrawing"
+        >
+          <Icon icon="material-symbols:edit-outline" />
+          绘制识别框
+        </button>
         <span v-if="loading" class="text-[10px] text-cyan-400 animate-pulse">加载中...</span>
       </div>
     </div>
     <div class="flex-1 p-4">
       <!-- 放大状态 -->
       <div v-if="isZoomed && zoomedCameraId" class="w-full h-full flex items-center justify-center bg-black">
-        <div class="w-full max-w-full aspect-video monitor-item" @dblclick="zoomOut">
+        <div 
+          ref="videoContainer"
+          class="w-full max-w-full aspect-video monitor-item relative"
+          @dblclick="zoomOut"
+          @click="handleVideoClick"
+          :class="{ 'cursor-crosshair': isDrawing }"
+        >
           <template v-if="getCameraById(zoomedCameraId).status === 'offline'">
             <div class="flex flex-col items-center justify-center h-full">
               <Icon icon="material-symbols:video-camera-back-rounded" class="text-3xl text-slate-700" />
@@ -40,6 +54,46 @@
             <template v-else>
               <img :alt="getCameraById(zoomedCameraId).name" class="max-w-full max-h-full object-contain opacity-70" :src="getCameraById(zoomedCameraId).image"/>
             </template>
+            
+            <!-- 绘制状态提示 -->
+            <div v-if="isDrawing" class="absolute top-2 left-2 bg-black/70 text-green-400 text-[10px] px-2 py-1 rounded">
+              绘制识别框：已选 {{ drawingPoints.length }}/4 个点
+            </div>
+            
+            <!-- 已绘制的点 -->
+            <div 
+              v-for="(point, index) in drawingPoints" 
+              :key="index"
+              class="absolute w-3 h-3 bg-green-400 rounded-full border-2 border-white"
+              :style="{
+                left: `${point[0] * 100}%`,
+                top: `${point[1] * 100}%`,
+                transform: 'translate(-50%, -50%)'
+              }"
+            >
+              <div class="absolute -top-6 left-1/2 transform -translate-x-1/2 bg-black/70 text-white text-[8px] px-1 py-0.5 rounded">
+                {{ index + 1 }}
+              </div>
+            </div>
+            
+            <!-- 绘制的线 -->
+            <svg v-if="drawingPoints.length > 1" class="absolute inset-0 w-full h-full pointer-events-none">
+              <polyline
+                :points="getPolylinePoints(drawingPoints)"
+                stroke="#00ff00"
+                stroke-width="2"
+                fill="none"
+              />
+              <!-- 闭合线 -->
+              <polyline
+                v-if="drawingPoints.length === 4"
+                :points="getPolylinePoints([...drawingPoints, drawingPoints[0]])"
+                stroke="#00ff00"
+                stroke-width="2"
+                fill="rgba(0, 255, 0, 0.1)"
+              />
+            </svg>
+            
             <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent p-2 flex flex-col justify-end">
               <div class="flex flex-col gap-1">
                 <div class="flex items-center justify-between">
@@ -51,6 +105,13 @@
                 </div>
                 <div class="flex items-center justify-between">
                   <span class="text-[9px] bg-black/60 px-1.5 py-0.5 rounded border border-cyan-900/60">ID: {{ getCameraById(zoomedCameraId).id }}</span>
+                  <button 
+                    v-if="isDrawing" 
+                    class="text-[8px] px-2 py-0.5 rounded bg-red-600 text-white border border-red-400"
+                    @click.stop="resetDrawing"
+                  >
+                    取消
+                  </button>
                 </div>
               </div>
             </div>
@@ -142,6 +203,11 @@ const error = ref('');
 const isZoomed = ref(false);
 const zoomedCameraId = ref(null);
 
+// 绘制识别框相关状态
+const isDrawing = ref(false);
+const drawingPoints = ref([]);
+const videoContainer = ref(null);
+
 // 放大摄像头
 function zoomIn(cameraId) {
   isZoomed.value = true;
@@ -153,7 +219,104 @@ function zoomIn(cameraId) {
 function zoomOut() {
   isZoomed.value = false;
   zoomedCameraId.value = null;
+  resetDrawing();
   console.log('缩小摄像头');
+}
+
+// 开始绘制识别框
+function startDrawing() {
+  isDrawing.value = true;
+  drawingPoints.value = [];
+  console.log('开始绘制识别框');
+}
+
+// 处理视频点击事件
+function handleVideoClick(event) {
+  if (!isDrawing.value || drawingPoints.value.length >= 4) return;
+  
+  const rect = event.currentTarget.getBoundingClientRect();
+  const x = ((event.clientX - rect.left) / rect.width).toFixed(3);
+  const y = ((event.clientY - rect.top) / rect.height).toFixed(3);
+  
+  drawingPoints.value.push([parseFloat(x), parseFloat(y)]);
+  console.log('添加坐标点:', [x, y]);
+  
+  // 完成四个点绘制
+  if (drawingPoints.value.length === 4) {
+    submitRegion();
+  }
+}
+
+// 重置绘制
+function resetDrawing() {
+  isDrawing.value = false;
+  drawingPoints.value = [];
+  console.log('重置绘制');
+}
+
+// 生成 SVG polyline 的 points 属性
+function getPolylinePoints(points) {
+  return points.map(p => `${p[0] * 100} ${p[1] * 100}`).join(' ');
+}
+
+// 提交识别区域
+async function submitRegion() {
+  const camera = getCameraById(zoomedCameraId.value);
+  if (!camera || !camera.id || !camera.name) {
+    console.error('摄像头信息不完整');
+    resetDrawing();
+    return;
+  }
+  
+  // 转换相对坐标为 360*720 范围内的绝对坐标
+  const absolutePoints = drawingPoints.value.map(point => [
+    Math.min(Math.round(point[0] * 720), 720),
+    Math.min(Math.round(point[1] * 360), 360)
+  ]);
+  
+  const regionData = {
+    name: "前门核心检测区",
+    region_type: "detection",
+    description: "监控大屏动态下发",
+    points: absolutePoints
+  };
+  
+  const jsonString = JSON.stringify(regionData, null, 2);
+  console.log('提交识别区域:', regionData);
+  
+  // 弹出确认对话框
+  if (confirm('确认发送修改区域识别框请求吗？')) {
+    try {
+      const response = await fetch(`/api/alarm/config/regions/${camera.id-1}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: jsonString
+      });
+      
+      if (!response.ok) {
+        throw new Error(`网络响应错误: ${response.status}`);
+      }
+      
+      const data = await response.json();
+      console.log('接口返回:', data);
+      
+      if (data.code === 200) {
+        alert(`已成功将坐标发送给服务器\n\n发送的JSON数据:\n${jsonString}`);
+      } else {
+        throw new Error('接口返回错误');
+      }
+    } catch (error) {
+      console.error('提交识别区域失败:', error);
+      alert(`提交失败: ${error.message}\n\n发送的JSON数据:\n${jsonString}`);
+    } finally {
+      resetDrawing();
+    }
+  } else {
+    // 用户取消
+    resetDrawing();
+  }
 }
 
 // 根据ID获取摄像头对象

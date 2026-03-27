@@ -1,10 +1,61 @@
-# Vue 3 + Vite
+# IMS-HRS-Frondend-Client-Dev
 
-This template should help get you started developing with Vue 3 in Vite. The template uses Vue 3 `<script setup>` SFCs, check out the [script setup docs](https://v3.vuejs.org/api/sfc-script-setup.html#sfc-script-setup) to learn more.
+<br />
 
-Learn more about IDE Support for Vue in the [Vue Docs Scaling up Guide](https://vuejs.org/guide/scaling-up/tooling.html#ide-support).
+<br />
 
-### Frontend
+## 项目技术栈和组件版本
+
+### 核心框架
+
+- **Vue 3** - v3.5.13（前端框架）
+
+### 构建工具
+
+- **Vite** - v6.3.5（构建和开发服务器）
+- **@vitejs/plugin-vue** - v5.2.3（Vite 的 Vue 插件）
+
+### 样式
+
+- **Tailwind CSS** - v4.2.1（实用优先的 CSS 框架）
+- **@tailwindcss/postcss** - v4.2.2（Tailwind CSS 的 PostCSS 插件）
+- **PostCSS** - v8.5.8（CSS 处理工具）
+- **Autoprefixer** - v10.4.27（自动添加浏览器前缀）
+
+### 功能组件
+
+- **@iconify/vue** - v5.0.0（图标库）
+- **ECharts** - v6.0.0（数据可视化图表库）
+- **flv.js** - v1.6.2（FLV 视频播放器）
+
+### 组件结构
+
+- **VideoPlayer** - 视频播放组件（支持 FLV 格式）
+- **MonitorGrid** - 监控网格布局
+- **TrendChart** - 趋势图表
+- **DeviceStatus** - 设备状态展示
+- **AlarmList** - 告警列表
+- **OperationNav** - 操作导航
+- **TodayStats** - 今日统计
+- **HeaderBar** - 头部导航栏
+- **EmployeeManual** - 员工手册
+
+### 部署相关
+
+- 项目已配置为离线使用，所有依赖均已本地打包
+- 可通过 nginx 部署 `dist` 目录
+
+### 技术特点
+
+- 使用 Vue 3 Composition API
+- 响应式设计
+- 玻璃态 UI 风格
+- 实时数据更新
+- 离线可用性
+
+<br />
+
+## Frontend
 
 &#x20;
 
@@ -128,21 +179,19 @@ POST http://192.168.137.5:8896/api/alarm/config/regions/{cameraId}
 
 <br />
 
-### Backend
+<br />
 
-依赖管理：Maven
+<br />
 
-- 数据库：MySQL5.7+ 
+<br />
 
-- 缓存：Redis
+<br />
 
-\#### 后端\
-- 基础框架：Spring Boot 2.2.5.RELEASE\
-- 持久层框架：Mybatis-plus 3.4.1\
-- 安全框架：Apache Shiro 1.7.0，Jwt 3.11.0\
-- 数据库连接池：阿里巴巴Druid 1.1.22\
-- 缓存框架：redis\
-- 日志打印：logback\
-- 消息队列：rabbitMq\
-- 定时执行框架: xxl-job\
-- 其他：fastjson,Swagger-ui ,easyExcel,lombok,hutool等。
+<br />
+
+<br />
+
+<br />
+
+<br />
+
