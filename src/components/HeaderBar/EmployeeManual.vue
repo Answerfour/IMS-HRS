@@ -38,8 +38,8 @@
 
 <script setup>
 import { ref } from 'vue';
-import manualContent from '../../assets/data/employeeManual.js';
 import { Icon } from '@iconify/vue';
+import manualContent from '../../assets/data/employeeManual.js';
 
 const props = defineProps({
   show: {

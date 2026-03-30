@@ -1,39 +1,29 @@
 <template>
   <div class="bg-gradient min-h-screen font-sans overflow-hidden">
-    <!-- 顶部标题栏 -->
-    <HeaderBar :config="config.header" @show-manual="showManual = true" />
-    
-    <!-- 主容器 -->
-    <main class="flex flex-col md:flex-row gap-4 p-4 h-[calc(100vh-64px)] overflow-hidden">
-      <!-- 左侧：统计与趋势 -->
-      <section class="w-full md:w-1/4 flex flex-col gap-4 flex-shrink-0">
-        <TodayStats :config="config.stats" />
-        <TrendChart :config="config.charts.trend" />
-        <DeviceStatus :config="config.charts.device" />
+    <HeaderBar :config="config.header" @show-manual="showManual = true" /><!--顶部标题栏 -->
+    <main class="flex flex-col md:flex-row gap-4 p-4 h-[calc(100vh-64px)] overflow-hidden"><!--主容器 -->
+      <section class="w-full md:w-1/5 flex flex-col gap-4 flex-shrink-0"><!--左侧：统计与趋势-->
+        <AlarmsAll :config="config.stats.alarmall" />
+        <TrendChart :config="config.trend" />
+        <DeviceStatus :config="config.device" />
       </section>
-      
-      <!-- 中间：监控网格 -->
-      <section class="w-full md:w-2/4 flex flex-col gap-4 flex-grow">
+      <section class="w-full md:w-3/5 flex flex-col gap-4 flex-grow"><!--中间：监控网格-->
         <MonitorGrid :config="config.monitor" />
       </section>
-      
-      <!-- 右侧：报警列表与功能 -->
-      <section class="w-full md:w-1/4 flex flex-col gap-4 flex-shrink-0">
-        <AlarmList :config="config.alarm" />
+      <section class="w-full md:w-1/5 flex flex-col gap-4 flex-shrink-0"><!--右侧：报警列表与功能-->
+        <AlarmList :config="config.alarmlist" />
         <OperationNav :config="config.operations" />
       </section>
     </main>
-    
-    <!-- 员工注意手册组件 -->
-    <EmployeeManual :show="showManual" @close="showManual = false" />
+    <EmployeeManual :show="showManual" @close="showManual = false" /><!--员工注意手册组件-->
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref } from 'vue';
 import HeaderBar from './components/HeaderBar/HeaderBar.vue';
 import EmployeeManual from './components/HeaderBar/EmployeeManual.vue';
-import TodayStats from './components/TodayStats.vue';
+import AlarmsAll from './components/TodayStats/AlarmsAll.vue';
 import TrendChart from './components/TrendChart.vue';
 import DeviceStatus from './components/DeviceStatus.vue';
 import MonitorGrid from './components/MonitorGrid/MonitorGrid.vue';
@@ -43,50 +33,6 @@ import OperationNav from './components/OperationNav.vue';
 // 员工注意手册弹窗状态
 const showManual = ref(false);
 
-// 从API获取所有报警信息并更新今日告警总数
-async function fetchAllAlarms() {
-  try {
-    console.log('开始获取所有报警信息...');
-    console.log('API地址:', 'http://localhost:8896/api/alarm/all');
-    // 调用API（使用相对路径，通过Vite代理转发）
-    const response = await fetch('/api/alarm/all');
-    console.log('API响应状态:', response.status);
-    if (!response.ok) {
-      throw new Error(`网络响应错误: ${response.status}`);
-    }
-    const data = await response.json();
-    console.log('API返回数据:', data);
-    
-    // 解析数据并更新今日告警总数
-    if (data.code === 200) {
-      const totalAlarms = data.total || 0;
-      console.log('报警信息总数:', totalAlarms);
-      // 更新今日告警总数
-      const todayAlarmItem = config.value.stats.items.find(item => item.label === '今日告警总数');
-      if (todayAlarmItem) {
-        todayAlarmItem.value = totalAlarms.toLocaleString();
-        console.log('已更新今日告警总数:', todayAlarmItem.value);
-      }
-    } else {
-      console.error('API返回数据格式错误:', data);
-    }
-  } catch (errorObj) {
-    console.error('获取所有报警信息失败:', errorObj);
-  }
-}
-
-// 组件挂载时获取所有报警信息
-onMounted(() => {
-  console.log('App组件挂载，调用fetchAllAlarms函数');
-  fetchAllAlarms();
-  
-  // 每30秒自动刷新数据
-  setInterval(() => {
-    console.log('定时器触发，调用fetchAllAlarms函数');
-    fetchAllAlarms();
-  }, 30000);
-});
-
 // 配置对象，可用于配置所有页面元素
 const config = ref({
   header: {
@@ -94,33 +40,33 @@ const config = ref({
     systemStatus: '系统运行正常: 8天'
   },
   stats: {
-    title: '今日检测数据统计',
-    items: [
-      { label: '今日告警总数', value: '0', color: '#6366f1' },
-      { label: '区域入侵检测', value: '0', color: '#10b981' },
-      { label: '进站X人流密度', value: '0', color: '#ef4444' },
-      { label: '出站X人流密度', value: '0', color: '#f59e0b' }
-    ]
+    alarmall: {
+      title: '今日检测数据统计',
+      items: [
+        { label: '今日告警总数', value: '0', color: '#6366f1' },
+        { label: '区域入侵检测', value: '0', color: '#10b981' },
+        { label: '进站X人流密度', value: '0', color: '#ef4444' },
+        { label: '出站X人流密度', value: '0', color: '#f59e0b' }
+      ]
+    }
   },
-  charts: {
-    trend: {
-      title: '7日告警数量趋势',
-      data: {
-        dates: ['03-05', '03-06', '03-07', '03-08', '03-09', '03-10', '03-11'],
-        values: [1200, 3100, 2500, 4800, 4200, 5100, 5842]
-      }
-    },
-    device: {
-      title: '设备点状态',
-      data: [
-        { value: 92, name: '在线', color: '#6366f1' },
-        { value: 5, name: '连接中断', color: '#64748b' },
-        { value: 3, name: '硬件故障', color: '#ef4444' }
-      ],
-      status: {
-        offline: 0,
-        fullLoad: 2
-      }
+  trend: {
+    title: '7日告警数量趋势',
+    data: {
+      dates: ['03-05', '03-06', '03-07', '03-08', '03-09', '03-10', '03-11'],
+      values: [1200, 3100, 2500, 4800, 4200, 5100, 5842]
+    }
+  },
+  device: {
+    title: '设备点状态',
+    data: [
+      { value: 92, name: '在线', color: '#6366f1' },
+      { value: 5, name: '连接中断', color: '#64748b' },
+      { value: 3, name: '硬件故障', color: '#ef4444' }
+    ],
+    status: {
+      offline: 0,
+      fullLoad: 2
     }
   },
   monitor: {
@@ -156,7 +102,7 @@ const config = ref({
       }
     ]
   },
-  alarm: {
+  alarmlist: {
     title: '实时视频告警流水',
     live: true,
     items: [
@@ -251,6 +197,11 @@ const config = ref({
   }
 });
 </script>
+
+
+
+
+
 
 <style scoped>
 </style>

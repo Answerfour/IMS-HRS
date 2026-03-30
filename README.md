@@ -1,10 +1,6 @@
 # IMS-HRS-Frondend-Client-Dev
 
-<br />
-
-<br />
-
-## 项目技术栈和组件版本
+# 项目技术栈和组件版本
 
 ### 核心框架
 
@@ -55,11 +51,11 @@
 
 <br />
 
-## Frontend
+# API and test command
 
 &#x20;
 
-test whether can concnect `http://192.168.137.5:8080/live/cam1.live.flv`
+<br />
 
 ```
 ffmpeg -t 3 -i "http://192.168.137.5:8080/live/cam1.live.flv" -f null -
@@ -175,23 +171,53 @@ POST http://192.168.137.5:8896/api/alarm/config/regions/{cameraId}
 
 <br />
 
-<br />
+# Vue Grammer
+
+## App.vue
+
+###### <template>
+
+```vue
+<div class="bg-gradient min-h-screen font-sans overflow-hidden">
+```
+
+- `bg-gradient`：渐变背景（科技感大屏常用）&#x20;
+- `min-h-screen`：最小高度占满屏幕
+- `overflow-hidden`：禁止滚动（大屏标准）
+- `font-sans`：无衬线字体（清晰易读）
+
+```vue
+<main class="flex flex-col md:flex-row gap-4 p-4 h-[calc(100vh-64px)] overflow-hidden">
+```
+
+- **移动端（<768px）**：`flex-col` → **垂直单列**（上下堆叠）&#x20;
+- **桌面端（≥768px）**：`md:flex-row` → **水平三栏**（1:2:1）
+- `gap-4`：模块间距（16px）
+- `p-4`：内边距
+- `h-[calc(100vh-64px)]`：高度 = 全屏 - 顶部栏（64px）
+- `overflow-hidden`：内部不滚动
+
+**效果**：
+
+&#x20;
+
+- 电脑：三栏并排（左统计、中监控、右报警）
+- 手机：自动变成**上下流式布局**（从上到下：统计 → 监控 → 报警）
+
+```vue
+<section class="w-full md:w-1/5 flex flex-col gap-4 flex-shrink-0">
+```
+
+`md:w-1/4`：桌面端占 **25%**
+
+&#x20;
+
+- `md:w-2/4`：桌面端占 **50%**（中间主视觉）
+- `flex-shrink-0`：禁止压缩（保证宽度稳定）
+- `flex-grow`：中间区域自动填充剩余空间
 
 <br />
 
-<br />
+`:` 是 `v-bind` 缩写，**父组件向子组件传数据Vue.js**
 
-<br />
-
-<br />
-
-<br />
-
-<br />
-
-<br />
-
-<br />
-
-<br />
-
+`@` 是 `v-on` 缩写，**监听子组件触发的事件Vue.js**
