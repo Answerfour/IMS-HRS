@@ -25,13 +25,19 @@
     </div>
     <div class="flex-1 p-4">
       <!-- 放大状态 -->
-      <div v-if="isZoomed && zoomedCameraId" class="w-full h-full flex items-center justify-center bg-black">
+      <div v-if="isZoomed && zoomedCameraId" class="w-full h-full flex items-center justify-center bg-black overflow-auto">
         <div 
           ref="videoContainer"
-          class="w-full max-w-full aspect-video monitor-item relative"
+          class="monitor-item relative"
           @dblclick="zoomOut"
           @click="handleVideoClick"
           :class="{ 'cursor-crosshair': isDrawing }"
+          :style="{
+            width: `${getCameraById(zoomedCameraId).width || 1280}px`,
+            height: `${getCameraById(zoomedCameraId).height || 720}px`,
+            maxWidth: '100%',
+            maxHeight: '100%'
+          }"
         >
           <template v-if="getCameraById(zoomedCameraId).status === 'offline'">
             <div class="flex flex-col items-center justify-center h-full">
@@ -178,11 +184,11 @@
 
 <script setup>
 import { ref, onMounted } from 'vue';
-import VideoPlayer from './VideoPlayer.vue';
 import { Icon } from '@iconify/vue';
+import VideoPlayer from './VideoPlayer.vue';
 
-console.log('MonitorGrid component script loaded');
-console.log('VideoPlayer imported:', typeof VideoPlayer !== 'undefined');
+console.log('MonitorGrid component script loaded这是测试用例');
+console.log('VideoPlayer imported:这是第二个测试用例', typeof VideoPlayer !== 'undefined');
 
 const props = defineProps({
   config: {
@@ -332,7 +338,7 @@ async function fetchCameras() {
   
   try {
     console.log('开始获取摄像头信息...');
-    console.log('API地址:', 'http://192.168.137.5:8896/api/camera/live/list');
+    console.log('API地址:', 'http://localhost:8896/api/camera/live/list');
     
     // 调用API（使用相对路径，通过Vite代理转发）
     const response = await fetch('/api/camera/live/list');
@@ -352,7 +358,7 @@ async function fetchCameras() {
       
       // 转换数据格式，提取需要的字段
       const convertedCameras = data.data.map(camera => {
-        // 构建摄像头对象，保留原有配置中的stream和image信息
+        // 构建摄像头对象，保留原有配置中的 stream 和 image 信息
         const existingCamera = props.config.cameras?.find(c => c.id === camera.cameraId) || {};
         
         return {
@@ -361,7 +367,9 @@ async function fetchCameras() {
           status: camera.status,
           stream: existingCamera.stream || '',
           image: existingCamera.image || '/images/placeholder.svg',
-          error: existingCamera.error || ''
+          error: existingCamera.error || '',
+          width: camera.width || 1280,
+          height: camera.height || 720
         };
       });
       
@@ -394,6 +402,8 @@ function useDefaultCameras() {
       status: 'recording',
       stream: '/live/cam1.live.flv',
       image: '/images/placeholder.svg',
+      width: 1280,
+      height: 720
     },
     {
       id: 2,
@@ -401,18 +411,24 @@ function useDefaultCameras() {
       status: 'recording',
       stream: '/live/cam2.live.flv',
       image: '/images/placeholder.svg',
+      width: 1280,
+      height: 720
     },
     {
       id: 3,
-      name: 'CAM_03 3号月台-地磁端',
+      name: 'CAM_03 3 号月台 - 地磁端',
       status: 'normal',
-      image: '/images/placeholder.svg'
+      image: '/images/placeholder.svg',
+      width: 1280,
+      height: 720
     },
     {
       id: 4,
-      name: 'CAM_04 4号月台-进站向',
+      name: 'CAM_04 4 号月台 - 进站向',
       status: 'normal',
-      image: '/images/placeholder.svg'
+      image: '/images/placeholder.svg',
+      width: 1280,
+      height: 720
     }
   ];
 }
@@ -420,11 +436,9 @@ function useDefaultCameras() {
 // 组件挂载时获取数据
 onMounted(() => {
   console.log('MonitorGrid组件挂载');
-  
   // 立即从API获取数据
   console.log('准备调用fetchCameras函数');
   fetchCameras();
-  
   // 每15秒自动刷新数据
   console.log('设置定时器，每15秒刷新一次数据');
   setInterval(() => {
@@ -435,4 +449,10 @@ onMounted(() => {
 </script>
 
 <style scoped>
+/* 放大状态下的容器样式 */
+.monitor-item {
+  position: relative;
+  background: #000;
+  flex-shrink: 0;
+}
 </style>

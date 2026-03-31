@@ -3,7 +3,7 @@
     <HeaderBar :config="config.header" @show-manual="showManual = true" /><!--顶部标题栏 -->
     <main class="flex flex-col md:flex-row gap-4 p-4 h-[calc(100vh-64px)] overflow-hidden"><!--主容器 -->
       <section class="w-full md:w-1/5 flex flex-col gap-4 flex-shrink-0"><!--左侧：统计与趋势-->
-        <AlarmsAll :config="config.stats.alarmall" />
+        <AlarmsAll :config="config.stats.alarmsall" />      
         <TrendChart :config="config.trend" />
         <DeviceStatus :config="config.device" />
       </section>
@@ -15,9 +15,10 @@
         <OperationNav :config="config.operations" />
       </section>
     </main>
-    <EmployeeManual :show="showManual" @close="showManual = false" /><!--员工注意手册组件-->
+    <EmployeeManual :open="showManual" @close="showManual = false" /><!--员工注意手册组件-->
   </div>
 </template>
+// son :father 组件关系
 
 <script setup>
 import { ref } from 'vue';
@@ -40,13 +41,13 @@ const config = ref({
     systemStatus: '系统运行正常: 8天'
   },
   stats: {
-    alarmall: {
+    alarmsall: {
       title: '今日检测数据统计',
       items: [
-        { label: '今日告警总数', value: '0', color: '#6366f1' },
-        { label: '区域入侵检测', value: '0', color: '#10b981' },
-        { label: '进站X人流密度', value: '0', color: '#ef4444' },
-        { label: '出站X人流密度', value: '0', color: '#f59e0b' }
+        { label: '今日告警总数', value: '999999999', color: '#6366f1' },
+        { label: '区域入侵检测', value: '999999999', color: '#10b981' },
+        { label: '进站X人流密度', value: '999999999', color: '#ef4444' },
+        { label: '出站X人流密度', value: '999999999', color: '#f59e0b' }
       ]
     }
   },
@@ -197,11 +198,6 @@ const config = ref({
   }
 });
 </script>
-
-
-
-
-
 
 <style scoped>
 </style>

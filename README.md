@@ -122,25 +122,28 @@ GET http://192.168.137.5:8896/api/alarm/list 
 
 ```
 GET http://192.168.137.5:8896/api/camera/live/list
-{  
-  "code": 200,  
-  "data": [  
-    {  
-      "cameraId": 1,  
-      "cameraName": "进站大厅摄像头",  
-      "status": "online",  
-      "playUrl": "http://192.168.137.5:8080/live/cam1.live.flv"  
-    },  
-    {  
-      "cameraId": 1,  
-      "cameraName": "站台监控摄像头",  
-      "status": "online",  
-      "playUrl": "http://192.168.137.5:8080/live/cam2.live.flv"  
-    }  
-  ],  
-  "message": "success"  
+{
+  "code": 200,
+  "data": [
+    {
+      "cameraId": 1,
+      "cameraName": "进站口检测",
+      "status": "online",
+      "playUrl": "http://192.168.137.5:8080/live/cam1.live.flv",
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "cameraId": 2,
+      "cameraName": "大厅全景",
+      "status": "online",
+      "playUrl": "http://192.168.137.5:8080/live/cam2.live.flv",
+      "width": 1280,
+      "height": 720
+    }
+  ],
+  "message": "success"
 }
-
 ```
 
 <br />
@@ -221,3 +224,94 @@ POST http://192.168.137.5:8896/api/alarm/config/regions/{cameraId}
 `:` 是 `v-bind` 缩写，**父组件向子组件传数据Vue.js**
 
 `@` 是 `v-on` 缩写，**监听子组件触发的事件Vue.js**
+
+<br />
+
+### empoloyeemancu
+
+```vue
+<div v-if="show" class="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
+```
+
+- `v-if="show"`
+
+  → **只有 show 为 true 时，这个弹窗才会出现**
+- `fixed inset-0`
+
+  → **全屏覆盖**
+- `bg-black/70`
+
+  → 黑色半透明背景（遮罩）
+- `z-50`
+
+  → 最高层级，盖住页面所有内容
+
+&#x20;
+
+**作用：点击遮罩不会关闭（这里没写点击事件），只作为背景**
+
+```vue
+<div class="glass-card w-full max-w-2xl max-h-[80vh] flex flex-col" :class="{ 'minimized': isMinimized }">
+```
+
+白色 / 玻璃质感卡片
+
+&#x20;
+
+- 最大宽度 2xl（电脑上不大不小）
+- 最大高度 80vh（不会超出屏幕
+
+<br />
+
+```vue
+      <!-- 弹窗头部 -->
+      <div class="bg-slate-900/60 p-4 border-b border-cyan-500/30 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <Icon icon="material-symbols:menu-book-rounded" class="text-cyan-400" />
+          <h2 class="text-sm font-bold tracking-tight">员工注意手册</h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <button class="w-8 h-8 rounded bg-cyan-900/60 border border-cyan-400 hover:bg-cyan-600 flex items-center justify-center text-sm text-cyan-300 transition-all shadow-[0_0_8px_rgba(0,180,255,0.5)]" @click="isMinimized = !isMinimized">
+            <Icon icon="material-symbols:minimize-rounded" />
+          </button>
+          <button class="w-8 h-8 rounded bg-cyan-900/60 border border-cyan-400 hover:bg-cyan-600 flex items-center justify-center text-sm text-cyan-300 transition-all shadow-[0_0_8px_rgba(0,180,255,0.5)]" @click="$emit('close')">
+            <Icon icon="material-symbols:close-rounded" />
+          </button>
+        </div>
+      </div>
+```
+
+<br />
+
+<br />
+
+<br />
+
+<br />
+
+<br />
+
+<br />
+
+<br />
+
+<br />
+
+<br />
+
+<br />
+
+<br />
+
+<br />
+
+<br />
+
+<br />
+
+<br />
+
+<br />
+
+<br />
+

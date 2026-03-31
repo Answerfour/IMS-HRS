@@ -1,6 +1,7 @@
 <template>
-  <div v-if="show" class="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
+  <div v-if="open" class="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
     <div class="glass-card w-full max-w-2xl max-h-[80vh] flex flex-col" :class="{ 'minimized': isMinimized }">
+      
       <!-- 弹窗头部 -->
       <div class="bg-slate-900/60 p-4 border-b border-cyan-500/30 flex items-center justify-between">
         <div class="flex items-center gap-3">
@@ -16,9 +17,10 @@
           </button>
         </div>
       </div>
+
       <!-- 弹窗内容 -->
       <div v-if="!isMinimized" class="flex-1 p-4 overflow-y-auto">
-        <h3 class="text-lg font-bold text-cyan-400 mb-4">员工注意手册</h3>
+        <h3 class="text-lg font-bold text-cyan-400 mb-4">员工注意手册 this is a test</h3>
         <div class="space-y-6">
           <section v-for="section in manualContent" :key="section.id">
             <h4 class="font-bold text-cyan-300 mb-2">{{ section.title }}</h4>
@@ -29,9 +31,11 @@
           </section>
         </div>
       </div>
+
       <div v-else class="h-12 flex items-center justify-center">
-        <p class="text-sm text-cyan-400">员工注意手册 (已最小化)</p>
+        <p class="text-sm text-cyan-400">员工注意手册 (已最小化) this is a test too </p>
       </div>
+      
     </div>
   </div>
 </template>
@@ -42,12 +46,12 @@ import { Icon } from '@iconify/vue';
 import manualContent from '../../assets/data/employeeManual.js';
 
 const props = defineProps({
-  show: {
+  open: {
     type: Boolean,
     default: false
   }
 });
-
 const emit = defineEmits(['close']);
+
 const isMinimized = ref(false);
 </script>

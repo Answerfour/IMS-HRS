@@ -199,7 +199,7 @@ body {
 
 .monitor-item:hover {
   border-color: var(--primary-color);
-  transform: scale(1.02);
+  transform: scale(1);
   box-shadow: 0 4px 20px rgba(0, 180, 255, 0.4), 0 0 15px rgba(0, 180, 255, 0.5);
 }
 
@@ -386,6 +386,7 @@ body {
   }
 }
 
+/* 2*2网格 */
 @media (max-width: 1200px) {
   .monitor-grid {
     grid-template-columns: repeat(2, 1fr);
