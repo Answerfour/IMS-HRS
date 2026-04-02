@@ -3,7 +3,7 @@
     <!-- 视频播放器 -->
     <video 
       ref="videoRef" 
-      class="max-w-full max-h-full object-contain opacity-100" 
+      class="w-full h-full object-cover opacity-100" 
       autoplay 
       muted 
       playsinline
@@ -11,7 +11,7 @@
       您的浏览器不支持视频播放
     </video>
     <!-- 备用图片 -->
-    <img v-if="showFallback" :alt="altText" class="max-w-full max-h-full object-contain opacity-100" :src="fallbackImage"/>
+    <img v-if="showFallback" :alt="altText" class="w-full h-full object-cover opacity-100" :src="fallbackImage"/>
     <!-- 错误提示 -->
     <div v-if="hasError" class="absolute inset-0 flex items-center justify-center bg-black/70">
       <div class="text-center">

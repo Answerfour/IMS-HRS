@@ -7,10 +7,10 @@
         <TrendChart :config="config.trend" />
         <DeviceStatus :config="config.device" />
       </section>
-      <section class="w-full md:w-3/5 flex flex-col gap-4 flex-grow"><!--中间：监控网格-->
+      <section class="w-full md:w-2/4 flex flex-col gap-4 flex-grow"><!--中间：监控网格-->
         <MonitorGrid :config="config.monitor" />
       </section>
-      <section class="w-full md:w-1/5 flex flex-col gap-4 flex-shrink-0"><!--右侧：报警列表与功能-->
+      <section class="w-full md:w-1/4 flex flex-col gap-4 flex-shrink-0"><!--右侧：报警列表与功能-->
         <AlarmList :config="config.alarmlist" />
         <OperationNav :config="config.operations" />
       </section>

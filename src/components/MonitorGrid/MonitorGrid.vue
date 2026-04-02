@@ -240,7 +240,14 @@ function startDrawing() {
 function handleVideoClick(event) {
   if (!isDrawing.value || drawingPoints.value.length >= 4) return;
   
-  const rect = event.currentTarget.getBoundingClientRect();
+  // 获取视频元素或图片元素的位置
+  const videoElement = event.currentTarget.querySelector('video') || event.currentTarget.querySelector('img');
+  if (!videoElement) {
+    console.error('未找到视频或图片元素');
+    return;
+  }
+  
+  const rect = videoElement.getBoundingClientRect();
   const x = ((event.clientX - rect.left) / rect.width).toFixed(3);
   const y = ((event.clientY - rect.top) / rect.height).toFixed(3);
   
@@ -274,10 +281,14 @@ async function submitRegion() {
     return;
   }
   
-  // 转换相对坐标为 360*720 范围内的绝对坐标
+  // 使用摄像头的实际尺寸进行坐标转换
+  const width = camera.width || 1280;
+  const height = camera.height || 720;
+  
+  // 转换相对坐标为实际视频尺寸范围内的绝对坐标
   const absolutePoints = drawingPoints.value.map(point => [
-    Math.min(Math.round(point[0] * 720), 720),
-    Math.min(Math.round(point[1] * 360), 360)
+    Math.min(Math.round(point[0] * width), width),
+    Math.min(Math.round(point[1] * height), height)
   ]);
   
   const regionData = {
@@ -293,7 +304,7 @@ async function submitRegion() {
   // 弹出确认对话框
   if (confirm('确认发送修改区域识别框请求吗？')) {
     try {
-      const response = await fetch(`/api/alarm/config/regions/${camera.id-1}`, {
+      const response = await fetch(`/api/alarm/config/regions/${camera.id}`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'

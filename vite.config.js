@@ -7,12 +7,12 @@ export default defineConfig({
   server: {
     proxy: {
       '/api': {
-        target: 'http://192.168.137.5:8896',
+        target: 'http://192.168.137.2:8896',
         changeOrigin: true,
         rewrite: (path) => path
       },
       '/live': {
-        target: 'http://192.168.137.5:8080',
+        target: 'http://192.168.137.2:8080',
         changeOrigin: true,
         rewrite: (path) => path
       }
