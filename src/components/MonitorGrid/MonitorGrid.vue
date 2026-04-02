@@ -22,7 +22,7 @@
         </button>
         <span v-if="loading" class="text-[10px] text-cyan-400 animate-pulse">加载中...</span>
       </div>
-    </div>
+    </div>  
     <div class="flex-1 p-4">
       <!-- 放大状态 -->
       <div v-if="isZoomed && zoomedCameraId" class="w-full h-full flex items-center justify-center bg-black overflow-auto">

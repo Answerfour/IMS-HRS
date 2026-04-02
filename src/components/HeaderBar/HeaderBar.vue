@@ -3,7 +3,9 @@
   <div class="flex items-center gap-4">
     <div class="h-6 w-[1px] bg-slate-700 ml-2"></div>    <!-- 垂直分隔线 -->
     <div class="flex items-center gap-2 ml-2">    <!-- 文本区域 -->
-      <span class="text-cyan-100 font-bold tracking-widest uppercase">Online</span>      <!-- 填入内容，例如 "ONLINE" -->
+      <span :class="['font-bold tracking-widest uppercase', isConnected ? 'text-green-400' : 'text-red-400']">
+        {{ isConnected ? 'Online' : 'Offline' }}
+      </span>      <!-- 填入内容，例如 "ONLINE" -->
     </div>
   </div>
     <div class="absolute left-1/2 -translate-x-1/2 text-center pointer-events-none">
@@ -45,7 +47,9 @@ const props = defineProps({
 const emit = defineEmits(['show-manual']);
 
 const currentTime = ref('');
+const isConnected = ref(true); // 默认是连接状态
 let timeInterval = null;
+let connectionCheckInterval = null;
 
 function updateTime() {
   const now = new Date();
@@ -58,14 +62,38 @@ function updateTime() {
   currentTime.value = `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
 }
 
+// 检测后端连接状态
+async function checkBackendConnection() {
+  try {
+    // 发送一个简单的请求到后端API
+    const response = await fetch('/api/camera/live/list', {
+      method: 'GET',
+      timeout: 5000 // 5秒超时
+    });
+    // 如果响应成功，设置为连接状态
+    isConnected.value = response.ok;
+  } catch (error) {
+    // 如果发生错误，设置为断开状态
+    isConnected.value = false;
+  }
+}
+
 onMounted(() => {
   updateTime();
   timeInterval = setInterval(updateTime, 1000);
+  
+  // 立即检测一次连接状态
+  checkBackendConnection();
+  // 每10秒检测一次连接状态
+  connectionCheckInterval = setInterval(checkBackendConnection, 10000);
 });
 
 onUnmounted(() => {
   if (timeInterval) {
     clearInterval(timeInterval);
+  }
+  if (connectionCheckInterval) {
+    clearInterval(connectionCheckInterval);
   }
 });
 </script>
