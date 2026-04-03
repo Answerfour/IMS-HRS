@@ -94,6 +94,9 @@ const error = ref('');
 const showImageModal = ref(false);
 const currentImage = ref('');
 
+// 已处理告警的映射，用于持久化存储
+let handledAlarmsMap = new Map();
+
 console.log('AlarmList组件初始化');
 
 // 格式化时间戳（显示API返回的原始时间）
@@ -124,6 +127,11 @@ function playVideo(alarm, videoUrl) {
   // 标记告警为已处理
   alarm.handled = true;
   
+  // 更新localStorage
+  const key = `${alarm.camera_id}-${alarm.timestamp}`;
+  handledAlarmsMap.set(key, true);
+  localStorage.setItem('handledAlarms', JSON.stringify(Array.from(handledAlarmsMap.entries())));
+  
   if (!videoUrl) {
     alert('视频链接不存在');
     return;
@@ -137,6 +145,11 @@ function playVideo(alarm, videoUrl) {
 function handleAlarm(alarm) {
   // 标记告警为已处理
   alarm.handled = true;
+  
+  // 更新localStorage
+  const key = `${alarm.camera_id}-${alarm.timestamp}`;
+  handledAlarmsMap.set(key, true);
+  localStorage.setItem('handledAlarms', JSON.stringify(Array.from(handledAlarmsMap.entries())));
   
   // 显示图片弹窗
   if (alarm.image_path) {
@@ -173,15 +186,6 @@ async function fetchAlarms() {
     if (data.code === 200 && data.data && Array.isArray(data.data.records)) {
       console.log('API数据格式正确，记录数量:', data.data.records.length);
       
-      // 在获取新数据前，创建一个已处理告警的映射
-      const handledAlarms = new Map();
-      alarms.value.forEach(alarm => {
-        if (alarm.handled) {
-          const key = `${alarm.camera_id}-${alarm.timestamp}`;
-          handledAlarms.set(key, true);
-        }
-      });
-      
       // 转换数据格式以适配组件
       const convertedAlarms = data.data.records.map(record => {
         const key = `${record.cameraId}-${record.alarmTime}`;
@@ -194,7 +198,7 @@ async function fetchAlarms() {
           target_count: record.targetCount,
           boxes: JSON.parse(record.boxesJson || '[]'),
           duration: record.duration,
-          handled: handledAlarms.has(key) // 保留之前的处理状态
+          handled: handledAlarmsMap.has(key) // 使用持久化的处理状态
         };
       });
       
@@ -235,6 +239,17 @@ async function fetchAlarms() {
 // 组件挂载时获取数据
 onMounted(() => {
   console.log('AlarmList组件挂载');
+  
+  // 从localStorage恢复已处理的告警状态
+  const savedHandledAlarms = localStorage.getItem('handledAlarms');
+  if (savedHandledAlarms) {
+    try {
+      handledAlarmsMap = new Map(JSON.parse(savedHandledAlarms));
+      console.log('从localStorage恢复已处理告警状态:', handledAlarmsMap.size);
+    } catch (error) {
+      console.error('解析localStorage数据失败:', error);
+    }
+  }
   
   // 立即从API获取数据
   console.log('准备调用fetchAlarms函数');
