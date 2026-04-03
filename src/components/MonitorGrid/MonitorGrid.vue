@@ -47,21 +47,60 @@
             </div>
           </template>
           <template v-else>
-            <template v-if="getCameraById(zoomedCameraId).stream">
-              <div class="w-full h-full flex items-center justify-center">
-                <VideoPlayer 
-                  :source-url="getCameraById(zoomedCameraId).stream" 
-                  :source-type="'video/x-flv'" 
-                  :fallback-image="getCameraById(zoomedCameraId).image" 
-                  :alt-text="getCameraById(zoomedCameraId).name"
+            <div class="w-full h-full flex items-center justify-center relative">
+              <!-- 视频或图片容器 -->
+              <div ref="videoContent" class="relative">
+                <template v-if="getCameraById(zoomedCameraId).stream">
+                  <VideoPlayer 
+                    :source-url="getCameraById(zoomedCameraId).stream" 
+                    :source-type="'video/x-flv'" 
+                    :fallback-image="getCameraById(zoomedCameraId).image" 
+                    :alt-text="getCameraById(zoomedCameraId).name"
+                    @loaded="calculateVideoPosition"
+                  />
+                </template>
+                <template v-else>
+                  <img :alt="getCameraById(zoomedCameraId).name" class="max-w-full max-h-full object-contain opacity-70" :src="getCameraById(zoomedCameraId).image"/>
+                </template>
+              </div>
+              
+              <!-- 已绘制的点 -->
+              <div 
+                v-for="(point, index) in drawingPoints" 
+                :key="index"
+                class="absolute w-3 h-3 bg-green-400 rounded-full border-2 border-white"
+                :style="{
+                  left: `calc(var(--video-left, 0%) + ${point[0] * 100}% * var(--video-width-ratio, 1))`,
+                  top: `calc(var(--video-top, 0%) + ${point[1] * 100}% * var(--video-height-ratio, 1))`,
+                  transform: 'translate(-50%, -50%)'
+                }"
+              >
+                <div class="absolute -top-6 left-1/2 transform -translate-x-1/2 bg-black/70 text-white text-[8px] px-1 py-0.5 rounded">
+                  {{ index + 1 }}
+                </div>
+              </div>
+              
+              <!-- 绘制的线 -->
+              <svg v-if="drawingPoints.length > 1" class="absolute inset-0 w-full h-full pointer-events-none" :style="{
+                transformOrigin: '0 0',
+                transform: `translate(var(--video-left, 0), var(--video-top, 0)) scale(var(--video-width-ratio, 1), var(--video-height-ratio, 1))`
+              }">
+                <polyline
+                  :points="getPolylinePoints(drawingPoints)"
+                  stroke="#00ff00"
+                  stroke-width="2"
+                  fill="none"
                 />
-              </div>
-            </template>
-            <template v-else>
-              <div class="w-full h-full flex items-center justify-center">
-                <img :alt="getCameraById(zoomedCameraId).name" class="max-w-full max-h-full object-contain opacity-70" :src="getCameraById(zoomedCameraId).image"/>
-              </div>
-            </template>
+                <!-- 闭合线 -->
+                <polyline
+                  v-if="drawingPoints.length === 4"
+                  :points="getPolylinePoints([...drawingPoints, drawingPoints[0]])"
+                  stroke="#00ff00"
+                  stroke-width="2"
+                  fill="rgba(0, 255, 0, 0.1)"
+                />
+              </svg>
+            </div>
             
             <!-- 绘制状态提示 -->
             <div v-if="isDrawing" class="absolute top-2 left-2 bg-black/70 text-green-400 text-[10px] px-2 py-1 rounded">
@@ -217,6 +256,7 @@ const zoomedCameraId = ref(null);
 const isDrawing = ref(false);
 const drawingPoints = ref([]);
 const videoContainer = ref(null);
+const videoContent = ref(null);
 
 // 放大摄像头
 function zoomIn(cameraId) {
@@ -238,6 +278,36 @@ function startDrawing() {
   isDrawing.value = true;
   drawingPoints.value = [];
   console.log('开始绘制识别框');
+  
+  // 计算视频元素的位置和缩放比例
+  calculateVideoPosition();
+}
+
+// 计算视频元素的位置和缩放比例
+function calculateVideoPosition() {
+  if (!videoContainer.value || !videoContent.value) return;
+  
+  const videoElement = videoContent.value.querySelector('video') || videoContent.value.querySelector('img');
+  if (!videoElement) return;
+  
+  const containerRect = videoContainer.value.getBoundingClientRect();
+  const videoRect = videoElement.getBoundingClientRect();
+  
+  // 计算视频元素在容器中的位置（相对于容器）
+  const left = ((videoRect.left - containerRect.left) / containerRect.width) * 100;
+  const top = ((videoRect.top - containerRect.top) / containerRect.height) * 100;
+  
+  // 计算视频元素的宽度和高度比例
+  const widthRatio = videoRect.width / containerRect.width;
+  const heightRatio = videoRect.height / containerRect.height;
+  
+  // 设置CSS变量
+  videoContainer.value.style.setProperty('--video-left', `${left}%`);
+  videoContainer.value.style.setProperty('--video-top', `${top}%`);
+  videoContainer.value.style.setProperty('--video-width-ratio', widthRatio);
+  videoContainer.value.style.setProperty('--video-height-ratio', heightRatio);
+  
+  console.log('视频位置计算完成:', { left, top, widthRatio, heightRatio });
 }
 
 // 处理视频点击事件
@@ -460,6 +530,15 @@ onMounted(() => {
     console.log('定时器触发，调用fetchCameras函数');
     fetchCameras();
   }, 15000);
+  
+  // 监听窗口大小改变事件
+  window.addEventListener('resize', calculateVideoPosition);
+});
+
+// 组件卸载时清理
+onUnmounted(() => {
+  // 移除窗口大小改变事件监听器
+  window.removeEventListener('resize', calculateVideoPosition);
 });
 </script>
 

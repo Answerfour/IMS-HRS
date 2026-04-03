@@ -46,6 +46,8 @@ const props = defineProps({
   }
 });
 
+const emit = defineEmits(['loaded']);
+
 const videoRef = ref(null);
 const showFallback = ref(false);
 const hasError = ref(false);
@@ -87,6 +89,7 @@ function initFlvPlayer() {
     flvPlayer.on(flvjs.Events.LOADED_METADATA, () => {
       hasError.value = false;
       showFallback.value = false;
+      emit('loaded');
     });
     
     flvPlayer.on(flvjs.Events.ERROR, (errType, errDetail) => {
@@ -108,14 +111,15 @@ onMounted(() => {
     initFlvPlayer();
   } else {
     if (videoRef.value) {
-      videoRef.value.src = props.sourceUrl;
-      videoRef.value.addEventListener('loadedmetadata', () => {
-        hasError.value = false;
-        showFallback.value = false;
-      });
-      videoRef.value.addEventListener('error', handleVideoError);
-      videoRef.value.load();
-    }
+        videoRef.value.src = props.sourceUrl;
+        videoRef.value.addEventListener('loadedmetadata', () => {
+          hasError.value = false;
+          showFallback.value = false;
+          emit('loaded');
+        });
+        videoRef.value.addEventListener('error', handleVideoError);
+        videoRef.value.load();
+      }
   }
 });
 
