@@ -64,6 +64,11 @@
                 </template>
               </div>
               
+              <!-- 绘制状态提示 -->
+              <div v-if="isDrawing" class="absolute top-2 left-2 bg-black/70 text-green-400 text-[10px] px-2 py-1 rounded">
+                绘制识别框：已选 {{ drawingPoints.length }}/4 个点
+              </div>
+              
               <!-- 已绘制的点 -->
               <div 
                 v-for="(point, index) in drawingPoints" 
@@ -101,45 +106,6 @@
                 />
               </svg>
             </div>
-            
-            <!-- 绘制状态提示 -->
-            <div v-if="isDrawing" class="absolute top-2 left-2 bg-black/70 text-green-400 text-[10px] px-2 py-1 rounded">
-              绘制识别框：已选 {{ drawingPoints.length }}/4 个点
-            </div>
-            
-            <!-- 已绘制的点 -->
-            <div 
-              v-for="(point, index) in drawingPoints" 
-              :key="index"
-              class="absolute w-3 h-3 bg-green-400 rounded-full border-2 border-white"
-              :style="{
-                left: `${point[0] * 100}%`,
-                top: `${point[1] * 100}%`,
-                transform: 'translate(-50%, -50%)'
-              }"
-            >
-              <div class="absolute -top-6 left-1/2 transform -translate-x-1/2 bg-black/70 text-white text-[8px] px-1 py-0.5 rounded">
-                {{ index + 1 }}
-              </div>
-            </div>
-            
-            <!-- 绘制的线 -->
-            <svg v-if="drawingPoints.length > 1" class="absolute inset-0 w-full h-full pointer-events-none">
-              <polyline
-                :points="getPolylinePoints(drawingPoints)"
-                stroke="#00ff00"
-                stroke-width="2"
-                fill="none"
-              />
-              <!-- 闭合线 -->
-              <polyline
-                v-if="drawingPoints.length === 4"
-                :points="getPolylinePoints([...drawingPoints, drawingPoints[0]])"
-                stroke="#00ff00"
-                stroke-width="2"
-                fill="rgba(0, 255, 0, 0.1)"
-              />
-            </svg>
             
             <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent p-2 flex flex-col justify-end">
               <div class="flex flex-col gap-1">
@@ -226,7 +192,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, onUnmounted } from 'vue';
 import { Icon } from '@iconify/vue';
 import VideoPlayer from './VideoPlayer.vue';
 
