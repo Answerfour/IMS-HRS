@@ -172,18 +172,31 @@ async function fetchAlarms() {
     // 解析新的数据格式
     if (data.code === 200 && data.data && Array.isArray(data.data.records)) {
       console.log('API数据格式正确，记录数量:', data.data.records.length);
+      
+      // 在获取新数据前，创建一个已处理告警的映射
+      const handledAlarms = new Map();
+      alarms.value.forEach(alarm => {
+        if (alarm.handled) {
+          const key = `${alarm.camera_id}-${alarm.timestamp}`;
+          handledAlarms.set(key, true);
+        }
+      });
+      
       // 转换数据格式以适配组件
-      const convertedAlarms = data.data.records.map(record => ({
-        camera_id: record.cameraId,
-        camera_name: record.cameraName,
-        timestamp: record.alarmTime,
-        image_path: record.photoUrl ? record.photoUrl.trim().replace(/`/g, '') : '',
-        video_path: record.videoUrl ? record.videoUrl.trim().replace(/`/g, '') : '',
-        target_count: record.targetCount,
-        boxes: JSON.parse(record.boxesJson || '[]'),
-        duration: record.duration,
-        handled: false // 默认未处理
-      }));
+      const convertedAlarms = data.data.records.map(record => {
+        const key = `${record.cameraId}-${record.alarmTime}`;
+        return {
+          camera_id: record.cameraId,
+          camera_name: record.cameraName,
+          timestamp: record.alarmTime,
+          image_path: record.photoUrl ? record.photoUrl.trim().replace(/`/g, '') : '',
+          video_path: record.videoUrl ? record.videoUrl.trim().replace(/`/g, '') : '',
+          target_count: record.targetCount,
+          boxes: JSON.parse(record.boxesJson || '[]'),
+          duration: record.duration,
+          handled: handledAlarms.has(key) // 保留之前的处理状态
+        };
+      });
       
       // 按告警时间降序排序，获取最新的10条记录
       const sortedAlarms = convertedAlarms
