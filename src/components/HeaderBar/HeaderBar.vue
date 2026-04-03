@@ -84,8 +84,8 @@ onMounted(() => {
   
   // 立即检测一次连接状态
   checkBackendConnection();
-  // 每10秒检测一次连接状态
-  connectionCheckInterval = setInterval(checkBackendConnection, 10000);
+  // 每1秒检测一次连接状态
+  connectionCheckInterval = setInterval(checkBackendConnection, 1000);
 });
 
 onUnmounted(() => {
