@@ -82,16 +82,20 @@ async function downloadAlarmData() {
       const alarms = data.data;
       
       // CSV表头
-      const headers = ['ID', '类型', '级别', '区域', '时间', '描述'];
+      const headers = ['ID', 'Camera ID', 'Camera Name', 'Alarm Time', 'Photo URL', 'Video URL', 'Target Count', 'Duration', 'Boxes JSON', 'Create Time'];
       
       // 转换数据行
       const rows = alarms.map(alarm => [
         alarm.id || '',
-        alarm.type || '',
-        alarm.level || '',
-        alarm.area || '',
-        alarm.time || '',
-        alarm.description || ''
+        alarm.cameraId || '',
+        alarm.cameraName || '',
+        alarm.alarmTime || '',
+        alarm.photoUrl || '',
+        alarm.videoUrl || '',
+        alarm.targetCount || '',
+        alarm.duration || '',
+        alarm.boxesJson || '',
+        alarm.createTime || ''
       ]);
       
       // 组合CSV内容
