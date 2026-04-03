@@ -33,7 +33,7 @@
         </div>
         <div class="mt-2 flex justify-end gap-2">
           <button class="btn" @click="handleAlarm(alarm)">即刻处置</button>
-          <button class="btn btn-primary" @click="playVideo(alarm.video_path)">查看录像</button>
+          <button class="btn btn-primary" @click="playVideo(alarm, alarm.video_path)">查看录像</button>
         </div>
       </div>
       
@@ -120,7 +120,10 @@ function formatDuration(duration) {
 }
 
 // 播放视频
-function playVideo(videoUrl) {
+function playVideo(alarm, videoUrl) {
+  // 标记告警为已处理
+  alarm.handled = true;
+  
   if (!videoUrl) {
     alert('视频链接不存在');
     return;
@@ -178,7 +181,8 @@ async function fetchAlarms() {
         video_path: record.videoUrl ? record.videoUrl.trim().replace(/`/g, '') : '',
         target_count: record.targetCount,
         boxes: JSON.parse(record.boxesJson || '[]'),
-        duration: record.duration
+        duration: record.duration,
+        handled: false // 默认未处理
       }));
       
       // 按告警时间降序排序，获取最新的10条记录
