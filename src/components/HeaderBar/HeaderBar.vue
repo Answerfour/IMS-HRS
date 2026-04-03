@@ -4,7 +4,7 @@
     <div class="h-6 w-[1px] bg-slate-700 ml-2"></div>    <!-- 垂直分隔线 -->
     <div class="flex items-center gap-2 ml-2">    <!-- 文本区域 -->
       <span :class="['font-bold tracking-widest uppercase', isConnected ? 'text-green-400' : 'text-red-400']">
-        {{ isConnected ? 'Online' : 'Offline' }}
+        {{ isConnected ? '在线状态，网络连接正常' : '离线状态，请检测网络情况' }}
       </span>      <!-- 填入内容，例如 "ONLINE" -->
     </div>
   </div>

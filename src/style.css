@@ -179,7 +179,7 @@ body {
   min-height: 300px;
   aspect-ratio: 2 / 1.125; /* 2x2网格，每个视频16:9，整体比例为32:18=16:9 */
 }
-
+/*定义了单个视频项的尺寸*/
 .monitor-item {
   position: relative;
   border-radius: 6px;

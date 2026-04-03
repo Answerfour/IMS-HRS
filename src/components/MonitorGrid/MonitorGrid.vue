@@ -48,7 +48,7 @@
           </template>
           <template v-else>
             <template v-if="getCameraById(zoomedCameraId).stream">
-              <div style="width: 100%; height: 100%;">
+              <div class="w-full h-full flex items-center justify-center">
                 <VideoPlayer 
                   :source-url="getCameraById(zoomedCameraId).stream" 
                   :source-type="'video/x-flv'" 
@@ -58,7 +58,9 @@
               </div>
             </template>
             <template v-else>
-              <img :alt="getCameraById(zoomedCameraId).name" class="max-w-full max-h-full object-contain opacity-70" :src="getCameraById(zoomedCameraId).image"/>
+              <div class="w-full h-full flex items-center justify-center">
+                <img :alt="getCameraById(zoomedCameraId).name" class="max-w-full max-h-full object-contain opacity-70" :src="getCameraById(zoomedCameraId).image"/>
+              </div>
             </template>
             
             <!-- 绘制状态提示 -->
@@ -138,7 +140,7 @@
           </template>
           <template v-else>
             <template v-if="camera.stream">
-              <div style="width: 100%; height: 100%;">
+              <div class="w-full h-full flex items-center justify-center">
                 <VideoPlayer 
                   :source-url="camera.stream" 
                   :source-type="'video/x-flv'" 
@@ -148,7 +150,9 @@
               </div>
             </template>
             <template v-else>
-              <img :alt="camera.name" class="max-w-full max-h-full object-contain opacity-70" :src="camera.image"/>
+              <div class="w-full h-full flex items-center justify-center">
+                <img :alt="camera.name" class="max-w-full max-h-full object-contain opacity-70" :src="camera.image"/>
+              </div>
             </template>
             <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent p-2 flex flex-col justify-end">
               <div class="flex flex-col gap-1">

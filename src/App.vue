@@ -178,13 +178,13 @@ const config = ref({
       },
       {
         id: 2,
-        name: '结构化数据导出',
+        name: '功能2',
         icon: 'material-symbols:file-download-rounded',
         link: '#'
       },
       {
         id: 3,
-        name: 'AI 模型管理',
+        name: '功能3',
         icon: 'material-symbols:psychology-rounded',
         link: '#'
       },
