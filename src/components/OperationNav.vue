@@ -69,7 +69,7 @@ function handleItemClick(item) {
 async function downloadAlarmData() {
   try {
     // 发送请求到后端API获取JSON数据
-    const response = await fetch('/api/alarm/all');
+    const response = await fetch('/api/alarm/today');
     
     if (!response.ok) {
       throw new Error(`网络响应错误: ${response.status}`);

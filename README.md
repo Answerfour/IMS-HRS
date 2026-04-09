@@ -313,5 +313,3 @@ POST http://192.168.137.5:8896/api/alarm/config/regions/{cameraId}
 
 <br />
 
-<br />
-

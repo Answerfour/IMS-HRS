@@ -168,7 +168,7 @@ async function fetchAlarms() {
   
   try {
     console.log('开始获取告警信息...');
-    console.log('API地址:', 'http://192.168.137.5:8896/api/alarm/list');
+    console.log('API地址:', 'http://127.0.0.1:8896/api/alarm/list');
     
     // 调用新的API（使用相对路径，通过Vite代理转发）
     const response = await fetch('/api/alarm/list');
