@@ -51,13 +51,23 @@
               <!-- 视频或图片容器 -->
               <div ref="videoContent" class="relative">
                 <template v-if="getCameraById(zoomedCameraId).stream">
-                  <VideoPlayer 
-                    :source-url="getCameraById(zoomedCameraId).stream" 
-                    :source-type="'video/x-flv'" 
-                    :fallback-image="getCameraById(zoomedCameraId).image" 
-                    :alt-text="getCameraById(zoomedCameraId).name"
-                    @loaded="calculateVideoPosition"
-                  />
+                  <template v-if="detectProtocol(getCameraById(zoomedCameraId).stream) === 'webrtc'">
+                    <SmartVideoPlayer 
+                      :source-url="getCameraById(zoomedCameraId).stream" 
+                      :fallback-image="getCameraById(zoomedCameraId).image" 
+                      :alt-text="getCameraById(zoomedCameraId).name"
+                      @loaded="calculateVideoPosition"
+                    />
+                  </template>
+                  <template v-else>
+                    <VideoPlayer 
+                      :source-url="getCameraById(zoomedCameraId).stream" 
+                      :source-type="'video/x-flv'" 
+                      :fallback-image="getCameraById(zoomedCameraId).image" 
+                      :alt-text="getCameraById(zoomedCameraId).name"
+                      @loaded="calculateVideoPosition"
+                    />
+                  </template>
                 </template>
                 <template v-else>
                   <img :alt="getCameraById(zoomedCameraId).name" class="max-w-full max-h-full object-contain opacity-70" :src="getCameraById(zoomedCameraId).image"/>
@@ -146,12 +156,21 @@
           <template v-else>
             <template v-if="camera.stream">
               <div class="w-full h-full flex items-center justify-center">
-                <VideoPlayer 
-                  :source-url="camera.stream" 
-                  :source-type="'video/x-flv'" 
-                  :fallback-image="camera.image" 
-                  :alt-text="camera.name"
-                />
+                <template v-if="detectProtocol(camera.stream) === 'webrtc'">
+                  <SmartVideoPlayer 
+                    :source-url="camera.stream" 
+                    :fallback-image="camera.image" 
+                    :alt-text="camera.name"
+                  />
+                </template>
+                <template v-else>
+                  <VideoPlayer 
+                    :source-url="camera.stream" 
+                    :source-type="'video/x-flv'" 
+                    :fallback-image="camera.image" 
+                    :alt-text="camera.name"
+                  />
+                </template>
               </div>
             </template>
             <template v-else>
@@ -194,6 +213,7 @@
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue';
 import { Icon } from '@iconify/vue';
+import SmartVideoPlayer from './SmartVideoPlayer.vue';
 import VideoPlayer from './VideoPlayer.vue';
 
 console.log('MonitorGrid component script loaded这是测试用例');
@@ -381,6 +401,17 @@ function getCameraById(id) {
   return cameras.value.find(camera => camera.id === id) || {};
 }
 
+// 检测视频链接的协议类型
+function detectProtocol(url) {
+  if (url.includes('/webrtc?')) {
+    return 'webrtc';
+  } else if (url.endsWith('.flv') || url.includes('.flv?')) {
+    return 'flv';
+  } else {
+    return 'unknown';
+  }
+}
+
 // 从API获取摄像头信息
 async function fetchCameras() {
   console.log('fetchCameras函数被调用');
@@ -416,7 +447,7 @@ async function fetchCameras() {
           id: camera.cameraId,
           name: camera.cameraName,
           status: camera.status,
-          stream: existingCamera.stream || '',
+          stream: camera.playUrl || existingCamera.stream || '',
           image: existingCamera.image || '/images/placeholder.svg',
           error: existingCamera.error || '',
           width: camera.width || 1280,

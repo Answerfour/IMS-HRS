@@ -303,13 +303,30 @@ POST http://192.168.137.5:8896/api/alarm/config/regions/{cameraId}
 
 <br />
 
-<br />
-
-<br />
-
-<br />
-
-<br />
+```
+{
+  "code": 200,
+  "data": [
+    {
+      "cameraId": 1,
+      "cameraName": "进站口检测",
+      "status": "online",
+      "playUrl": "http://192.168.137.2:8080/index/api/webrtc?app=live&stream=cam1_zlm&type=play",
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "cameraId": 2,
+      "cameraName": "大厅全景",
+      "status": "online",
+      "playUrl": "http://192.168.137.2:8080/index/api/webrtc?app=live&stream=cam2_zlm&type=play",
+      "width": 1280,
+      "height": 720
+    }
+  ],
+  "message": "success"
+}
+```
 
 <br />
 

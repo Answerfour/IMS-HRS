@@ -59,17 +59,18 @@ const props = defineProps({
 
 // 处理项目点击事件
 function handleItemClick(item) {
-  if (item.name === '历史记录库') {
-    // 调用API下载报警信息
-    downloadAlarmData();
+  if (item.name === '下载历史告警记录') {
+    downloadAlarmAll();
+  }else if(item.name==='下载今日告警记录'){
+    downloadAlarmToday();
   }
 }
 
 // 下载报警数据
-async function downloadAlarmData() {
+async function downloadAlarmAll() {
   try {
     // 发送请求到后端API获取JSON数据
-    const response = await fetch('/api/alarm/today');
+    const response = await fetch('/api/alarm/all');
     
     if (!response.ok) {
       throw new Error(`网络响应错误: ${response.status}`);
@@ -123,6 +124,67 @@ async function downloadAlarmData() {
     alert(`下载失败: ${error.message}`);
   }
 }
+
+
+// 下载今日告警数据
+async function downloadAlarmToday() {
+  try {
+    // 发送请求到后端API获取JSON数据
+    const response = await fetch('/api/alarm/today');
+
+    if (!response.ok) {
+      throw new Error(`网络响应错误: ${response.status}`);
+    }
+
+    const data = await response.json();
+
+    // 检查数据格式
+    if (data.code === 200 && Array.isArray(data.data)) {
+      const alarms = data.data;
+
+      // CSV表头
+      const headers = ['ID', 'Camera ID', 'Camera Name', 'Alarm Time', 'Photo URL', 'Video URL', 'Target Count', 'Duration', 'Create Time'];
+
+      // 转换数据行
+      const rows = alarms.map(alarm => [
+        alarm.id || '',
+        alarm.cameraId || '',
+        alarm.cameraName || '',
+        alarm.alarmTime || '',
+        alarm.photoUrl || '',
+        alarm.videoUrl || '',
+        alarm.targetCount || '',
+        alarm.duration || '',
+        alarm.createTime || ''
+      ]);
+
+      // 组合CSV内容
+      const csvContent = [
+        headers.join(','),
+        ...rows.map(row => row.join(','))
+      ].join('\n');
+
+      // 创建Blob并下载
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `alarm_data_${new Date().toISOString().slice(0,10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      window.URL.revokeObjectURL(url);
+
+      console.log('报警数据下载成功');
+    } else {
+      throw new Error('数据格式错误');
+    }
+  } catch (error) {
+    console.error('下载报警数据失败:', error);
+    alert(`下载失败: ${error.message}`);
+  }
+}
+
 </script>
 
 <style scoped>

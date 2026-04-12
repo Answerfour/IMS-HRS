@@ -20,6 +20,10 @@
         <p class="text-xs text-gray-400 mt-2">{{ sourceUrl }}</p>
       </div>
     </div>
+    <!-- 视频格式标识 -->
+    <div class="absolute bottom-2 left-2 bg-black/70 text-white text-[8px] px-1.5 py-0.5 rounded">
+      FLV
+    </div>
   </div>
 </template>
 

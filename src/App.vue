@@ -3,7 +3,7 @@
     <HeaderBar :config="config.header" @show-manual="showManual = true" /><!--顶部标题栏 -->
     <main class="flex flex-col md:flex-row gap-4 p-4 h-[calc(100vh-64px)] overflow-hidden"><!--主容器 -->
       <section class="w-full md:w-1/5 flex flex-col gap-4 flex-shrink-0"><!--左侧：统计与趋势-->
-        <AlarmsAll :config="config.stats.alarmsall" />      
+        <TodayStats :config="config.stats.alarmsall" />
         <TrendChart :config="config.trend" />
         <DeviceStatus :config="config.device" />
       </section>
@@ -24,12 +24,12 @@
 import { ref } from 'vue';
 import HeaderBar from './components/HeaderBar/HeaderBar.vue';
 import EmployeeManual from './components/HeaderBar/EmployeeManual.vue';
-import AlarmsAll from './components/TodayStats/AlarmsAll.vue';
-import TrendChart from './components/TrendChart.vue';
-import DeviceStatus from './components/DeviceStatus.vue';
-import MonitorGrid from './components/MonitorGrid/MonitorGrid.vue';
-import AlarmList from './components/AlarmList.vue';
-import OperationNav from './components/OperationNav.vue';
+import TodayStats from './components/Left1-TodayStats/TodayStats.vue';
+import TrendChart from './components/Left2-TrendChart/TrendChart.vue';
+import DeviceStatus from './components/Left3-DeviceStatus/DeviceStatus.vue';
+import MonitorGrid from './components/Center/MonitorGrid.vue';
+import AlarmList from './components/Right1-AlarmList/AlarmList.vue';
+import OperationNav from './components/Right2-OperationNav/OperationNav.vue';
 
 // 员工注意手册弹窗状态
 const showManual = ref(false);
@@ -42,12 +42,12 @@ const config = ref({
   },
   stats: {
     alarmsall: {
-      title: '今日检测数据统计',
+      title: '今日检测情况数据统计',
       items: [
-        { label: '今日告警总数', value: '999999999', color: '#6366f1' },
-        { label: '区域入侵检测', value: '999999999', color: '#10b981' },
-        { label: '进站X人流密度', value: '999999999', color: '#ef4444' },
-        { label: '出站X人流密度', value: '999999999', color: '#f59e0b' }
+        { label: '历史告警总数', value: '0', color: '#6366f1' },
+        { label: '今日告警总数', value: '0', color: '#10b981' },
+        { label: '进站人流密度', value: '0', color: '#ef4444' },
+        { label: '出站人流密度', value: '0', color: '#f59e0b' }
       ]
     }
   },
@@ -61,13 +61,13 @@ const config = ref({
   device: {
     title: '设备点状态',
     data: [
-      { value: 92, name: '在线', color: '#6366f1' },
-      { value: 5, name: '连接中断', color: '#64748b' },
-      { value: 3, name: '硬件故障', color: '#ef4444' }
+      { value: 100, name: '在线', color: '#6366f1' },
+      { value: 0, name: '连接中断', color: '#64748b' },
+      { value: 0, name: '硬件故障', color: '#ef4444' }
     ],
     status: {
       offline: 0,
-      fullLoad: 2
+      fullLoad: 0
     }
   },
   monitor: {
@@ -168,18 +168,18 @@ const config = ref({
     ]
   },
   operations: {
-    title: '智能运维功能入口',
+    title: '智能运维功能',
     items: [
       {
         id: 1,
-        name: '历史记录库',
+        name: '下载历史告警记录',
         icon: 'material-symbols:history-rounded',
         link: '#'
       },
       {
         id: 2,
-        name: '功能2',
-        icon: 'material-symbols:file-download-rounded',
+        name: '下载今日告警记录',
+        icon: 'material-symbols:history-rounded',
         link: '#'
       },
       {

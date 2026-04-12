@@ -21,33 +21,58 @@ const props = defineProps({
   config: {
     type: Object,
     default: () => ({
-      title: '今日检测数据统计',
+      title: '今日检测情况数据统计',
       items: [
         { label: '今日告警总数', value: '0', color: '#6366f1' },
         { label: '区域入侵检测', value: '0', color: '#10b981' },
-        { label: '进站 X 人流密度', value: '0', color: '#ef4444' },
-        { label: '出站 X 人流密度', value: '0', color: '#f59e0b' }
+        { label: '进站人流密度', value: '0', color: '#ef4444' },
+        { label: '出站人流密度', value: '0', color: '#f59e0b' }
       ]
     })
   }
 });
 
-// 从 API 获取所有报警信息并更新今日告警总数
-async function fetchAllAlarms() {
+async function fetchAlarmAll() {
   try {
-    console.log('开始获取所有报警信息...');
-    console.log('API 地址:', 'http://localhost:8896/api/alarm/all');
+    console.log('开始获取历史告警总数');
+    console.log('API 地址:', 'http://127.0.0.1:8896/api/alarm/all');
     const response = await fetch('/api/alarm/all');
     console.log('API 响应状态:', response.status);
     if (!response.ok) {
       throw new Error(`网络响应错误：${response.status}`);
     }
+
     const data = await response.json();
-    console.log('API 返回数据:', data);
-    
     if (data.code === 200) {
       const totalAlarms = data.total || 0;
-      console.log('报警信息总数:', totalAlarms);
+      console.log('历史告警总数:', totalAlarms);
+      const todayAlarmItem = props.config.items.find(item => item.label === '历史告警总数');
+      if (todayAlarmItem) {
+        todayAlarmItem.value = totalAlarms.toLocaleString();
+        console.log('已更新历史告警总数:', todayAlarmItem.value);
+      }
+    } else {
+      console.error('API 返回数据格式错误:', data);
+    }
+  } catch (errorObj) {
+    console.error('获取历史报警信息失败:', errorObj);
+  }
+}
+
+async function fetchAlarmToday() {
+  try {
+    console.log('开始获取今日告警总数');
+    console.log('API 地址:', 'http://127.0.0.1:8896/api/alarm/today');
+    const response = await fetch('/api/alarm/today');
+    console.log('API 响应状态:', response.status);
+    if (!response.ok) {
+      throw new Error(`网络响应错误：${response.status}`);
+    }
+
+    const data = await response.json();
+    if (data.code === 200) {
+      const totalAlarms = data.total || 0;
+      console.log('今日告警总数:', totalAlarms);
       const todayAlarmItem = props.config.items.find(item => item.label === '今日告警总数');
       if (todayAlarmItem) {
         todayAlarmItem.value = totalAlarms.toLocaleString();
@@ -57,17 +82,19 @@ async function fetchAllAlarms() {
       console.error('API 返回数据格式错误:', data);
     }
   } catch (errorObj) {
-    console.error('获取所有报警信息失败:', errorObj);
+    console.error('获取今日报警信息失败:', errorObj);
   }
 }
 
 onMounted(() => {
-  console.log('TodayStats 组件挂载，调用 fetchAllAlarms 函数');
-  fetchAllAlarms();
+  console.log('TodayStats 组件挂载，调用 fetchAlarmAll 函数');
+  fetchAlarmAll();
+  fetchAlarmToday();
   
   setInterval(() => {
-    console.log('定时器触发，调用 fetchAllAlarms 函数');
-    fetchAllAlarms();
+    console.log('定时器触发，调用 fetchAlarmAll 函数');
+    fetchAlarmAll();
+    fetchAlarmToday();
   }, 30000);
 });
 </script>

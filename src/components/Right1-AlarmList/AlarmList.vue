@@ -161,30 +161,29 @@ function handleAlarm(alarm) {
 }
 
 // 从API获取告警信息
-async function fetchAlarms() {
-  console.log('fetchAlarms函数被调用');
+async function fetchAlarmList() {
+  console.log('fetchAlarmList function called');
   loading.value = true;
   error.value = '';
   
   try {
-    console.log('开始获取告警信息...');
-    console.log('API地址:', 'http://127.0.0.1:8896/api/alarm/list');
+    console.log('Starting to fetch alarmlist information...');
+    console.log('API address:', 'http://127.0.0.1:8896/api/alarm/list');
     
     // 调用新的API（使用相对路径，通过Vite代理转发）
     const response = await fetch('/api/alarm/list');
     
-    console.log('API响应状态:', response.status);
-    
+    console.log('API response status:', response.status);
     if (!response.ok) {
-      throw new Error(`网络响应错误: ${response.status}`);
+      throw new Error(`Network response error: ${response.status}`);
     }
     
     const data = await response.json();
-    console.log('API返回数据:', data);
-    
+    console.log('API response data:', data);
+
     // 解析新的数据格式
     if (data.code === 200 && data.data && Array.isArray(data.data.records)) {
-      console.log('API数据格式正确，记录数量:', data.data.records.length);
+      console.log('API data format is correct, records count:', data.data.records.length);
       
       // 转换数据格式以适配组件
       const convertedAlarms = data.data.records.map(record => {
@@ -253,13 +252,13 @@ onMounted(() => {
   
   // 立即从API获取数据
   console.log('准备调用fetchAlarms函数');
-  fetchAlarms();
+  fetchAlarmList();
   
   // 每10秒自动刷新数据
   console.log('设置定时器，每10秒刷新一次数据');
   setInterval(() => {
     console.log('定时器触发，调用fetchAlarms函数');
-    fetchAlarms();
+    fetchAlarmList();
   }, 10000);
 });
 </script>
