@@ -4,7 +4,6 @@
     <video 
       ref="videoRef" 
       class="max-w-full max-h-full object-contain opacity-100" 
-      :style="videoStyle"
       autoplay 
       muted 
       playsinline
@@ -66,14 +65,6 @@ const videoRef = ref(null);
 const showFallback = ref(false);
 const hasError = ref(false);
 let rtcClient = null;
-
-// 计算视频样式
-const videoStyle = computed(() => {
-  return {
-    maxWidth: `${props.cameraInfo.width}px`,
-    maxHeight: `${props.cameraInfo.height}px`
-  };
-});
 
 // 计算状态样式
 const statusClass = computed(() => {
