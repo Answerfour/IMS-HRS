@@ -4,6 +4,7 @@
     <video 
       ref="videoRef" 
       class="max-w-full max-h-full object-contain opacity-100" 
+      :style="videoStyle"
       autoplay 
       muted 
       playsinline
@@ -11,37 +12,51 @@
       您的浏览器不支持视频播放
     </video>
     <!-- 备用图片 -->
-    <img v-if="showFallback" :alt="altText" class="max-w-full max-h-full object-contain opacity-100" :src="fallbackImage"/>
+    <img v-if="showFallback" :alt="cameraInfo.cameraName" class="max-w-full max-h-full object-contain opacity-100" :src="fallbackImage"/>
     <!-- 错误提示 -->
     <div v-if="hasError" class="absolute inset-0 flex items-center justify-center bg-black/70">
       <div class="text-center">
         <span class="iconify text-3xl text-red-500 mb-2" data-icon="material-symbols:error-outline"></span>
         <p class="text-sm text-white">视频流加载失败</p>
-        <p class="text-xs text-gray-400 mt-2">{{ sourceUrl }}</p>
+        <p class="text-xs text-gray-400 mt-2">{{ cameraInfo.playUrl }}</p>
       </div>
+    </div>
+    <!-- 摄像头信息 -->
+    <div class="absolute top-2 left-2 bg-black/70 text-white text-xs px-2 py-1 rounded flex items-center gap-2">
+      <span>{{ cameraInfo.cameraName }}</span>
+      <span :class="['inline-block w-2 h-2 rounded-full', statusClass]"></span>
+      <span class="text-[8px]">{{ cameraInfo.status }}</span>
     </div>
     <!-- 视频格式标识 -->
     <div class="absolute bottom-2 left-2 bg-black/70 text-white text-[8px] px-1.5 py-0.5 rounded">
       WebRTC
     </div>
+    <!-- 分辨率信息 -->
+    <div class="absolute bottom-2 right-2 bg-black/70 text-white text-[8px] px-1.5 py-0.5 rounded">
+      {{ cameraInfo.width }}×{{ cameraInfo.height }}
+    </div>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted, watch, onUnmounted } from 'vue';
+import { ref, computed, onMounted, watch, onUnmounted } from 'vue';
 
 const props = defineProps({
-  sourceUrl: {
-    type: String,
-    required: true
+  cameraInfo: {
+    type: Object,
+    required: true,
+    default: () => ({
+      cameraId: 0,
+      cameraName: '摄像头',
+      status: 'offline',
+      playUrl: '',
+      width: 1280,
+      height: 720
+    })
   },
   fallbackImage: {
     type: String,
     default: '/images/placeholder.svg'
-  },
-  altText: {
-    type: String,
-    default: '视频流'
   }
 });
 
@@ -51,6 +66,19 @@ const videoRef = ref(null);
 const showFallback = ref(false);
 const hasError = ref(false);
 let rtcClient = null;
+
+// 计算视频样式
+const videoStyle = computed(() => {
+  return {
+    maxWidth: `${props.cameraInfo.width}px`,
+    maxHeight: `${props.cameraInfo.height}px`
+  };
+});
+
+// 计算状态样式
+const statusClass = computed(() => {
+  return props.cameraInfo.status === 'online' ? 'bg-green-500' : 'bg-red-500';
+});
 
 // 处理视频错误
 function handleVideoError() {
@@ -84,6 +112,13 @@ function startWebRtcPlay() {
   console.log('startWebRtcPlay called');
   console.log('window.ZLMRTCClient:', typeof window.ZLMRTCClient);
   
+  // 检查摄像头状态
+  if (props.cameraInfo.status !== 'online') {
+    console.error('Camera is not online:', props.cameraInfo.status);
+    handleVideoError();
+    return;
+  }
+  
   if (typeof window.ZLMRTCClient === 'undefined') {
     console.error('ZLMRTCClient is still not available');
     handleVideoError();
@@ -102,18 +137,19 @@ function startWebRtcPlay() {
       // 使用正确的方式创建Endpoint实例
       if (window.ZLMRTCClient.Endpoint) {
         // 解析playUrl，获取app和stream参数
-        const urlParams = new URLSearchParams(props.sourceUrl.split('?')[1]);
+        const urlParams = new URLSearchParams(props.cameraInfo.playUrl.split('?')[1]);
         const app = urlParams.get('app') || 'live';
         const stream = urlParams.get('stream') || '';
         
         if (!stream) {
-          console.error('Invalid WebRTC stream URL:', props.sourceUrl);
+          console.error('Invalid WebRTC stream URL:', props.cameraInfo.playUrl);
           handleVideoError();
           return;
         }
         
-        // 构建zlmsdpUrl
-        const baseUrl = props.sourceUrl.split('?')[0];
+        // 构建zlmsdpUrl，替换host.docker.internal为127.0.0.1
+        let baseUrl = props.cameraInfo.playUrl.split('?')[0];
+        baseUrl = baseUrl.replace('http://host.docker.internal:8080', 'http://127.0.0.1:8080');
         const zlmsdpUrl = `${baseUrl}?app=${app}&stream=${stream}&type=play`;
         
         console.log('Creating ZLMRTCClient.Endpoint with options:', {
@@ -224,8 +260,8 @@ onMounted(() => {
   }
 });
 
-// 监听sourceUrl变化
-watch(() => props.sourceUrl, () => {
+// 监听cameraInfo变化
+watch(() => props.cameraInfo, () => {
   hasError.value = false;
   showFallback.value = false;
   
@@ -236,7 +272,7 @@ watch(() => props.sourceUrl, () => {
   }
   
   initWebRtcPlayer();
-});
+}, { deep: true });
 
 // 组件卸载时清理
 onUnmounted(() => {

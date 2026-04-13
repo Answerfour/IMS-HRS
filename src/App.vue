@@ -7,10 +7,10 @@
         <TrendChart :config="config.trend" />
         <DeviceStatus :config="config.device" />
       </section>
-      <section class="w-full md:w-2/4 flex flex-col gap-4 flex-grow"><!--中间：监控网格-->
+      <section class="w-full md:w-2/5 flex flex-col gap-4 flex-grow"><!--中间：监控网格-->
         <MonitorGrid :config="config.monitor" />
       </section>
-      <section class="w-full md:w-1/4 flex flex-col gap-4 flex-shrink-0"><!--右侧：报警列表与功能-->
+      <section class="w-full md:w-1/5 flex flex-col gap-4 flex-shrink-0"><!--右侧：报警列表与功能-->
         <AlarmList :config="config.alarmlist" />
         <OperationNav :config="config.operations" />
       </section>
@@ -44,8 +44,8 @@ const config = ref({
     alarmsall: {
       title: '今日检测情况数据统计',
       items: [
-        { label: '历史告警总数', value: '0', color: '#6366f1' },
-        { label: '今日告警总数', value: '0', color: '#10b981' },
+        { label: '全部告警数', value: '0', color: '#6366f1' },
+        { label: '今日告警数', value: '0', color: '#10b981' },
         { label: '进站人流密度', value: '0', color: '#ef4444' },
         { label: '出站人流密度', value: '0', color: '#f59e0b' }
       ]
@@ -172,7 +172,7 @@ const config = ref({
     items: [
       {
         id: 1,
-        name: '下载历史告警记录',
+        name: '下载全部告警记录',
         icon: 'material-symbols:history-rounded',
         link: '#'
       },

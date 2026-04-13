@@ -1,55 +1,29 @@
-# IMS-HRS-Frondend-Client-Dev
-
-# 项目技术栈和组件版本
-
-### 核心框架
-
-- **Vue 3** - v3.5.13（前端框架）
-
-### 构建工具
-
-- **Vite** - v6.3.5（构建和开发服务器）
-- **@vitejs/plugin-vue** - v5.2.3（Vite 的 Vue 插件）
-
-### 样式
-
-- **Tailwind CSS** - v4.2.1（实用优先的 CSS 框架）
-- **@tailwindcss/postcss** - v4.2.2（Tailwind CSS 的 PostCSS 插件）
-- **PostCSS** - v8.5.8（CSS 处理工具）
-- **Autoprefixer** - v10.4.27（自动添加浏览器前缀）
-
-### 功能组件
-
-- **@iconify/vue** - v5.0.0（图标库）
-- **ECharts** - v6.0.0（数据可视化图表库）
-- **flv.js** - v1.6.2（FLV 视频播放器）
-
-### 组件结构
-
-- **VideoPlayer** - 视频播放组件（支持 FLV 格式）
-- **MonitorGrid** - 监控网格布局
-- **TrendChart** - 趋势图表
-- **DeviceStatus** - 设备状态展示
-- **AlarmList** - 告警列表
-- **OperationNav** - 操作导航
-- **TodayStats** - 今日统计
-- **HeaderBar** - 头部导航栏
-- **EmployeeManual** - 员工手册
-
-### 部署相关
-
-- 项目已配置为离线使用，所有依赖均已本地打包
-- 可通过 nginx 部署 `dist` 目录
-
-### 技术特点
-
-- 使用 Vue 3 Composition API
-- 响应式设计
-- 玻璃态 UI 风格
-- 实时数据更新
-- 离线可用性
-
+# IMS-Web
 <br />
+
+### 🛠️ Project Tech Stack & Component Versions
+
+#### Core Framework
+- **Vue 3** - v3.5.13 (Frontend framework)
+
+#### Build Tools
+- **Vite** - v6.3.5 (Build tool and dev server)
+- **@vitejs/plugin-vue** - v5.2.3 (Vite plugin for Vue)
+
+#### Styling
+- **Tailwind CSS** - v4.2.1 (Utility-first CSS framework)
+- **@tailwindcss/postcss** - v4.2.2 (PostCSS plugin for Tailwind CSS)
+- **PostCSS** - v8.5.8 (CSS processing tool)
+- **Autoprefixer** - v10.4.27 (Automatic vendor prefixing)
+
+#### Functional Components
+- **@iconify/vue** - v5.0.0 (Icon library)
+- **ECharts** - v6.0.0 (Data visualization charting library)
+- **flv.js** - v1.6.2 (FLV video player)
+
+#### Deployment Related
+- The project is configured for **offline use**; all dependencies have been locally packaged.
+- Can be deployed via **nginx** by serving the `dist` directory.
 
 # API and test command
 
@@ -71,7 +45,6 @@ flv.js 或者 mpegts.js
 
 <br />
 
-<br />
 
 ```
 GET http://192.168.137.5:8896/api/alarm/list 

@@ -53,9 +53,15 @@
                 <template v-if="getCameraById(zoomedCameraId).stream">
                   <template v-if="detectProtocol(getCameraById(zoomedCameraId).stream) === 'webrtc'">
                     <SmartVideoPlayer 
-                      :source-url="getCameraById(zoomedCameraId).stream" 
-                      :fallback-image="getCameraById(zoomedCameraId).image" 
-                      :alt-text="getCameraById(zoomedCameraId).name"
+                      :camera-info="{
+                        cameraId: getCameraById(zoomedCameraId).id,
+                        cameraName: getCameraById(zoomedCameraId).name,
+                        status: getCameraById(zoomedCameraId).status,
+                        playUrl: getCameraById(zoomedCameraId).stream,
+                        width: getCameraById(zoomedCameraId).width || 1280,
+                        height: getCameraById(zoomedCameraId).height || 720
+                      }" 
+                      :fallback-image="getCameraById(zoomedCameraId).image"
                       @loaded="calculateVideoPosition"
                     />
                   </template>
@@ -158,9 +164,15 @@
               <div class="w-full h-full flex items-center justify-center">
                 <template v-if="detectProtocol(camera.stream) === 'webrtc'">
                   <SmartVideoPlayer 
-                    :source-url="camera.stream" 
-                    :fallback-image="camera.image" 
-                    :alt-text="camera.name"
+                    :camera-info="{
+                      cameraId: camera.id,
+                      cameraName: camera.name,
+                      status: camera.status,
+                      playUrl: camera.stream,
+                      width: camera.width || 1280,
+                      height: camera.height || 720
+                    }" 
+                    :fallback-image="camera.image"
                   />
                 </template>
                 <template v-else>

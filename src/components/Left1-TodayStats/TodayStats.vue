@@ -34,7 +34,7 @@ const props = defineProps({
 
 async function fetchAlarmAll() {
   try {
-    console.log('开始获取历史告警总数');
+    console.log('开始获取全部告警数');
     console.log('API 地址:', 'http://127.0.0.1:8896/api/alarm/all');
     const response = await fetch('/api/alarm/all');
     console.log('API 响应状态:', response.status);
@@ -45,23 +45,23 @@ async function fetchAlarmAll() {
     const data = await response.json();
     if (data.code === 200) {
       const totalAlarms = data.total || 0;
-      console.log('历史告警总数:', totalAlarms);
-      const todayAlarmItem = props.config.items.find(item => item.label === '历史告警总数');
+      console.log('全部告警数:', totalAlarms);
+      const todayAlarmItem = props.config.items.find(item => item.label === '全部告警数');
       if (todayAlarmItem) {
         todayAlarmItem.value = totalAlarms.toLocaleString();
-        console.log('已更新历史告警总数:', todayAlarmItem.value);
+        console.log('已更新全部告警数:', todayAlarmItem.value);
       }
     } else {
       console.error('API 返回数据格式错误:', data);
     }
   } catch (errorObj) {
-    console.error('获取历史报警信息失败:', errorObj);
+    console.error('获取全部报警信息失败:', errorObj);
   }
 }
 
 async function fetchAlarmToday() {
   try {
-    console.log('开始获取今日告警总数');
+    console.log('开始获取今日告警数');
     console.log('API 地址:', 'http://127.0.0.1:8896/api/alarm/today');
     const response = await fetch('/api/alarm/today');
     console.log('API 响应状态:', response.status);
@@ -72,11 +72,11 @@ async function fetchAlarmToday() {
     const data = await response.json();
     if (data.code === 200) {
       const totalAlarms = data.total || 0;
-      console.log('今日告警总数:', totalAlarms);
-      const todayAlarmItem = props.config.items.find(item => item.label === '今日告警总数');
+      console.log('今日告警数:', totalAlarms);
+      const todayAlarmItem = props.config.items.find(item => item.label === '今日告警数');
       if (todayAlarmItem) {
         todayAlarmItem.value = totalAlarms.toLocaleString();
-        console.log('已更新今日告警总数:', todayAlarmItem.value);
+        console.log('已更新今日告警数:', todayAlarmItem.value);
       }
     } else {
       console.error('API 返回数据格式错误:', data);
