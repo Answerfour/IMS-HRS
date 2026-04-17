@@ -117,7 +117,12 @@ function startWebRtcPlay() {
   }
   
   if (rtcClient) {
-    rtcClient.close();
+    try {
+      rtcClient.close();
+    } catch (error) {
+      console.error('Error closing rtcClient:', error);
+    }
+    rtcClient = null;
   }
   
   if (videoRef.value) {
@@ -152,6 +157,13 @@ function startWebRtcPlay() {
           debug: true
         });
         
+        // 确保视频元素存在且可用
+        if (!videoRef.value) {
+          console.error('Video element is null or undefined');
+          handleVideoError();
+          return;
+        }
+        
         rtcClient = new window.ZLMRTCClient.Endpoint({
           element: videoRef.value,
           zlmsdpUrl: zlmsdpUrl,
@@ -169,7 +181,11 @@ function startWebRtcPlay() {
             videoRef.value.srcObject = stream;
             hasError.value = false;
             showFallback.value = false;
-            emit('loaded');
+            // 等待视频元素尺寸稳定后再触发loaded事件
+            setTimeout(() => {
+              console.log('WebRTC video stream received, emitting loaded event');
+              emit('loaded');
+            }, 100);
           }
         });
         

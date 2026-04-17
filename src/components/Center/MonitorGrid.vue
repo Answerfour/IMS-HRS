@@ -283,52 +283,66 @@ function startDrawing() {
 
 // 计算视频元素的位置和缩放比例
 function calculateVideoPosition() {
-  if (!videoContainer.value || !videoContent.value) return;
-  
-  const videoElement = videoContent.value.querySelector('video') || videoContent.value.querySelector('img');
-  if (!videoElement) return;
-  
-  const containerRect = videoContainer.value.getBoundingClientRect();
-  const videoRect = videoElement.getBoundingClientRect();
-  
-  // 计算视频元素在容器中的位置（相对于容器）
-  const left = ((videoRect.left - containerRect.left) / containerRect.width) * 100;
-  const top = ((videoRect.top - containerRect.top) / containerRect.height) * 100;
-  
-  // 计算视频元素的宽度和高度比例
-  const widthRatio = videoRect.width / containerRect.width;
-  const heightRatio = videoRect.height / containerRect.height;
-  
-  // 设置CSS变量
-  videoContainer.value.style.setProperty('--video-left', `${left}%`);
-  videoContainer.value.style.setProperty('--video-top', `${top}%`);
-  videoContainer.value.style.setProperty('--video-width-ratio', widthRatio);
-  videoContainer.value.style.setProperty('--video-height-ratio', heightRatio);
-  
-  console.log('视频位置计算完成:', { left, top, widthRatio, heightRatio });
+  try {
+    if (!videoContainer.value || !videoContent.value) {
+      console.warn('Video container or content not found');
+      return;
+    }
+    
+    const videoElement = videoContent.value.querySelector('video') || videoContent.value.querySelector('img');
+    if (!videoElement) {
+      console.warn('Video element not found');
+      return;
+    }
+    
+    const containerRect = videoContainer.value.getBoundingClientRect();
+    const videoRect = videoElement.getBoundingClientRect();
+    
+    // 计算视频元素在容器中的位置（相对于容器）
+    const left = ((videoRect.left - containerRect.left) / containerRect.width) * 100;
+    const top = ((videoRect.top - containerRect.top) / containerRect.height) * 100;
+    
+    // 计算视频元素的宽度和高度比例
+    const widthRatio = videoRect.width / containerRect.width;
+    const heightRatio = videoRect.height / containerRect.height;
+    
+    // 设置CSS变量
+    videoContainer.value.style.setProperty('--video-left', `${left}%`);
+    videoContainer.value.style.setProperty('--video-top', `${top}%`);
+    videoContainer.value.style.setProperty('--video-width-ratio', widthRatio);
+    videoContainer.value.style.setProperty('--video-height-ratio', heightRatio);
+    
+    console.log('视频位置计算完成:', { left, top, widthRatio, heightRatio });
+  } catch (error) {
+    console.error('Error calculating video position:', error);
+  }
 }
 
 // 处理视频点击事件
 function handleVideoClick(event) {
-  if (!isDrawing.value || drawingPoints.value.length >= 4) return;
-  
-  // 获取视频元素或图片元素的位置
-  const videoElement = event.currentTarget.querySelector('video') || event.currentTarget.querySelector('img');
-  if (!videoElement) {
-    console.error('未找到视频或图片元素');
-    return;
-  }
-  
-  const rect = videoElement.getBoundingClientRect();
-  const x = ((event.clientX - rect.left) / rect.width).toFixed(3);
-  const y = ((event.clientY - rect.top) / rect.height).toFixed(3);
-  
-  drawingPoints.value.push([parseFloat(x), parseFloat(y)]);
-  console.log('添加坐标点:', [x, y]);
-  
-  // 完成四个点绘制
-  if (drawingPoints.value.length === 4) {
-    submitRegion();
+  try {
+    if (!isDrawing.value || drawingPoints.value.length >= 4) return;
+    
+    // 获取视频元素或图片元素的位置
+    const videoElement = event.currentTarget.querySelector('video') || event.currentTarget.querySelector('img');
+    if (!videoElement) {
+      console.warn('未找到视频或图片元素');
+      return;
+    }
+    
+    const rect = videoElement.getBoundingClientRect();
+    const x = ((event.clientX - rect.left) / rect.width).toFixed(3);
+    const y = ((event.clientY - rect.top) / rect.height).toFixed(3);
+    
+    drawingPoints.value.push([parseFloat(x), parseFloat(y)]);
+    console.log('添加坐标点:', [x, y]);
+    
+    // 完成四个点绘制
+    if (drawingPoints.value.length === 4) {
+      submitRegion();
+    }
+  } catch (error) {
+    console.error('Error handling video click:', error);
   }
 }
 
