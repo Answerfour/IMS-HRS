@@ -32,7 +32,7 @@
 
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue';
-import { Icon } from '@iconify/vue';
+import { Icon } from '@iconify/vue/dist/offline';
 
 const props = defineProps({
   config: {

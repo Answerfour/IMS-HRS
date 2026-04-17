@@ -42,7 +42,7 @@
 
 <script setup>
 import { ref } from 'vue';
-import { Icon } from '@iconify/vue';
+import { Icon } from '@iconify/vue/dist/offline';
 import manualContent from '../../assets/data/employeeManual.js';
 
 const props = defineProps({
