@@ -4,11 +4,9 @@
       <Icon icon="material-symbols:folder-managed-rounded" class="text-cyan-400" />
       <span>{{ config.title }}</span>
     </div>
-    <div class="grid grid-cols-2 gap-4">
+    <div class="grid grid-cols-4  gap-4 ">
       <a 
-        v-for="item in config.items" 
-        :key="item.id" 
-        :href="item.link" 
+        v-for="item in config.items" :key="item.id" :href="item.link"
         class="flex flex-col items-center justify-center p-4 bg-slate-800/30 border border-cyan-500/20 rounded hover:bg-cyan-900/30 transition-all hover:border-cyan-400 group"
         @click.prevent="handleItemClick(item)"
       >

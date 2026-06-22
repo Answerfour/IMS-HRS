@@ -188,6 +188,17 @@ async function fetchAlarmList() {
       // 转换数据格式以适配组件
       const convertedAlarms = data.data.records.map(record => {
         const key = `${record.cameraId}-${record.alarmTime}`;
+        
+        // // 替换 URL
+        // let photoUrl = record.photoUrl || '';
+        // let videoUrl = record.videoUrl || '';
+        // if (photoUrl) {
+        //   photoUrl = photoUrl.replace('http://host.docker.internal:9000', 'http://127.0.0.1:9001');
+        // }
+        // if (videoUrl) {
+        //   videoUrl = videoUrl.replace('http://host.docker.internal:9000', 'http://127.0.0.1:9001');
+        // }
+
         return {
           camera_id: record.cameraId,
           camera_name: record.cameraName,

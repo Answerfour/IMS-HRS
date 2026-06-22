@@ -68,7 +68,7 @@ async function checkBackendConnection() {
     // 发送一个简单的请求到后端API
     const response = await fetch('/api/camera/live/list', {
       method: 'GET',
-      timeout: 5000 // 5秒超时
+      timeout: 1000 // 1秒超时
     });
     // 如果响应成功，设置为连接状态
     isConnected.value = response.ok;

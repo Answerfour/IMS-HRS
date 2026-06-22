@@ -172,8 +172,9 @@ body {
 .monitor-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  grid-template-rows: repeat(2, 1fr);
+  /*grid-ows: repeat(2, 1fr);template-r*/
   gap: 8px;
+  padding: 8px;
   height: 100%;
   width: 100%;
   min-height: 300px;

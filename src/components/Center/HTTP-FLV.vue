@@ -1,28 +1,20 @@
 <template>
   <div class="relative w-full h-full flex items-center justify-center bg-black">
-    <!-- 备用图片 --><!-- w-full h-full 类使视频和图片占满整个父容器， object-cover 确保内容按比例填充，不拉伸变形。 -->
-    <video 
-      ref="videoRef" 
-      class="max-w-full max-h-full object-contain opacity-100" 
-      autoplay 
-      muted 
-      playsinline
-    >
-      您的浏览器不支持视频播放
+    <!-- Video element -->
+    <video ref="videoRef" class="max-w-full max-h-full object-contain opacity-100" autoplay muted playsinline>
+      Your browser does not support WebRTC protocol playback
     </video>
-    <!-- 备用图片 -->
-    <img v-if="showFallback" :alt="altText" class="max-w-full max-h-full object-contain opacity-100" :src="fallbackImage"/>
-    <!-- 错误提示 -->
+    <!-- Error message -->
     <div v-if="hasError" class="absolute inset-0 flex items-center justify-center bg-black/70">
       <div class="text-center">
         <span class="iconify text-3xl text-red-500 mb-2" data-icon="material-symbols:error-outline"></span>
-        <p class="text-sm text-white">视频流加载失败</p>
+        <p class="text-sm text-white">HTTP-FLV协议及相关播放器加载失败</p>
         <p class="text-xs text-gray-400 mt-2">{{ sourceUrl }}</p>
       </div>
     </div>
-    <!-- 视频格式标识 -->
-    <div class="absolute bottom-2 left-2 bg-black/70 text-white text-[8px] px-1.5 py-0.5 rounded">
-      FLV
+    <!-- Video format indicator -->
+    <div class="absolute top-2 left-2 bg-green-400/50 text-white text-[10px] px-1.5 py-0.5 rounded">
+      HTTP-FLV
     </div>
   </div>
 </template>
@@ -40,10 +32,6 @@ const props = defineProps({
     type: String,
     default: 'video/mp4'
   },
-  fallbackImage: {
-    type: String,
-    default: '/images/placeholder.svg'
-  },
   altText: {
     type: String,
     default: '视频流'
@@ -51,17 +39,14 @@ const props = defineProps({
 });
 
 const emit = defineEmits(['loaded']);
-
 const videoRef = ref(null);
-const showFallback = ref(false);
 const hasError = ref(false);
 let flvPlayer = null;
 
 // 处理视频错误
 function handleVideoError() {
   hasError.value = true;
-  showFallback.value = true;
-  console.log('视频流加载失败，使用备用图片');
+  console.log('HTTP-FLV，请检测后端连接情况');
 }
 
 // 初始化FLV播放器
@@ -92,7 +77,7 @@ function initFlvPlayer() {
     
     flvPlayer.on(flvjs.Events.LOADED_METADATA, () => {
       hasError.value = false;
-      showFallback.value = false;
+
       emit('loaded');
     });
     
@@ -118,7 +103,7 @@ onMounted(() => {
         videoRef.value.src = props.sourceUrl;
         videoRef.value.addEventListener('loadedmetadata', () => {
           hasError.value = false;
-          showFallback.value = false;
+
           emit('loaded');
         });
         videoRef.value.addEventListener('error', handleVideoError);
@@ -130,7 +115,7 @@ onMounted(() => {
 // 监听sourceUrl变化
 watch(() => props.sourceUrl, () => {
   hasError.value = false;
-  showFallback.value = false;
+
   
   if (props.sourceType === 'video/x-flv') {
     initFlvPlayer();

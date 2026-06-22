@@ -8,11 +8,19 @@
         <DeviceStatus :config="config.device" />
       </section>
       <section class="w-full md:w-2/5 flex flex-col gap-4 flex-grow"><!--中间：监控网格-->
-        <MonitorGrid :config="config.monitor" />
+<!--        <MonitorGrid :config="config.monitor" />-->
+        <!-- 中间：监控网格 - 限制高度，超出滚动 -->
+        <div class="flex-1 min-h-0 overflow-auto">
+          <MonitorGrid :config="config.monitor" />
+        </div>
+        <OperationNav :config="config.operations" />
       </section>
+
+
+
       <section class="w-full md:w-1/5 flex flex-col gap-4 flex-shrink-0"><!--右侧：报警列表与功能-->
         <AlarmList :config="config.alarmlist" />
-        <OperationNav :config="config.operations" />
+
       </section>
     </main>
     <EmployeeManual :open="showManual" @close="showManual = false" /><!--员工注意手册组件-->
