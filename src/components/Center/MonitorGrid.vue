@@ -1,44 +1,56 @@
 <template>
+  <!-- ==================== 主容器：毛玻璃卡片 ==================== -->
   <div class="glass-card flex flex-col h-full overflow-hidden">
-    <div class="bg-slate-900/60 p-4 border-b border-cyan-500/30 flex items-center justify-between">
+
+    <!-- ==================== 顶部标题栏 ==================== -->
+    <div class="bg-slate-900/60 p-4 border-b border-cyan-500/30 flex items-center justify-between ">
+
+      <!-- 左侧：标题区域 -->
       <div class="flex items-center gap-3">
         <Icon icon="material-symbols:videocam-rounded" class="text-cyan-400" />
         <h2 class="text-sm font-bold tracking-tight">{{ config.title }}</h2>
       </div>
+
+      <!-- 右侧：控制区域 -->
       <div class="flex items-center gap-4">
+        <!-- 编码格式标签 -->
         <span class="text-[10px] px-2 py-0.5 bg-cyan-500/20 text-cyan-400 rounded-full border border-cyan-500/30">{{ config.encoding }}</span>
+
+        <!-- 网格切换按钮组（4/9/16宫格） -->
         <div class="flex gap-1">
           <button class="w-6 h-6 rounded bg-cyan-900/40 border border-cyan-500/30 hover:bg-cyan-600 flex items-center justify-center text-xs">4</button>
           <button class="w-6 h-6 rounded bg-cyan-600 border border-cyan-400 flex items-center justify-center text-xs">9</button>
           <button class="w-6 h-6 rounded bg-cyan-900/40 border border-cyan-500/30 hover:bg-cyan-600 flex items-center justify-center text-xs">16</button>
         </div>
-        <button 
-          v-if="isZoomed" 
-          class="text-[10px] px-3 py-1 rounded bg-green-600 hover:bg-green-500 text-white border border-green-400 flex items-center gap-1"
-          @click="startDrawing"
-        >
-          <Icon icon="material-symbols:edit-outline" />
-          绘制识别框
+
+        <!-- 绘制识别框按钮（仅放大状态下显示） -->
+        <button v-if="isZoomed" class="text-[10px] px-3 py-1 rounded bg-green-600 hover:bg-green-500 text-white border border-green-400 flex items-center gap-1" @click="startDrawing">
+          <Icon icon="material-symbols:edit-outline" />绘制识别框
         </button>
+        <button v-if="isDrawing" class="text-[10px] px-2 py-0.5 rounded bg-red-600 text-white border border-red-400" @click.stop="resetDrawing">取消</button>
+
+        <!-- 加载状态指示器 -->
         <span v-if="loading" class="text-[10px] text-cyan-400 animate-pulse">加载中...</span>
       </div>
-    </div>  
+    </div>
+
+    <!-- ==================== 主内容区域 ==================== -->
     <div class="flex-1 p-4">
-      <!-- 放大状态 -->
-      <div v-if="isZoomed && zoomedCameraId" class="w-full h-full flex items-center justify-center bg-black overflow-auto">
-        <div 
-          ref="videoContainer"
-          class="monitor-item relative"
-          @dblclick="zoomOut"
-          @click="handleVideoClick"
-          :class="{ 'cursor-crosshair': isDrawing }"
-          :style="{
+
+      <!-- ==================== 模式1：放大状态（单摄像头全屏） ==================== -->
+      <div v-if="isZoomed && zoomedCameraId" class="w-full h-full flex flex-col items-center justify-center bg-black overflow-auto">
+
+
+        <!-- 单个摄像头容器 -->
+        <div ref="videoContainer" class="monitor-item relative" @dblclick="zoomOut" @click="handleVideoClick" :class="{ 'cursor-crosshair': isDrawing }" :style="{
             width: `${getCameraById(zoomedCameraId).width || 1280}px`,
             height: `${getCameraById(zoomedCameraId).height || 720}px`,
             maxWidth: '100%',
             maxHeight: '100%'
           }"
         >
+
+          <!-- ==================== 离线状态占位 ==================== -->
           <template v-if="getCameraById(zoomedCameraId).status === 'offline'">
             <div class="flex flex-col items-center justify-center h-full">
               <Icon icon="material-symbols:video-camera-back-rounded" class="text-3xl text-slate-700" />
@@ -46,51 +58,64 @@
               <span class="text-[8px] text-red-500 font-bold mt-1">{{ getCameraById(zoomedCameraId).error }}</span>
             </div>
           </template>
+
+          <!-- ==================== 在线状态 ==================== -->
           <template v-else>
             <div class="w-full h-full flex items-center justify-center relative">
-              <!-- 视频或图片容器 -->
+
+              <!-- ==================== 视频/图片容器 ==================== -->
               <div ref="videoContent" class="relative">
+
+                <!-- 有视频流：根据协议类型选择播放器 -->
                 <template v-if="getCameraById(zoomedCameraId).stream">
+
+                  <!-- WebRTC 协议播放器 -->
                   <template v-if="detectProtocol(getCameraById(zoomedCameraId).stream) === 'webrtc'">
-                    <SmartVideoPlayer 
-                      :camera-info="{
+                    <ZLMRTCClientPlayer
+                        :camera-info="{
                         cameraId: getCameraById(zoomedCameraId).id,
                         cameraName: getCameraById(zoomedCameraId).name,
                         status: getCameraById(zoomedCameraId).status,
                         playUrl: getCameraById(zoomedCameraId).stream,
                         width: getCameraById(zoomedCameraId).width || 1280,
                         height: getCameraById(zoomedCameraId).height || 720
-                      }" 
-                      :fallback-image="getCameraById(zoomedCameraId).image"
-                      @loaded="calculateVideoPosition"
+                      }"
+                        :fallback-image="getCameraById(zoomedCameraId).image"
+                        @loaded="calculateVideoPosition"
                     />
                   </template>
+
+                  <!-- HTTP-FLV 协议播放器 -->
                   <template v-else>
-                    <VideoPlayer 
-                      :source-url="getCameraById(zoomedCameraId).stream" 
-                      :source-type="'video/x-flv'" 
-                      :fallback-image="getCameraById(zoomedCameraId).image" 
-                      :alt-text="getCameraById(zoomedCameraId).name"
-                      @loaded="calculateVideoPosition"
+                    <FlvjsPlayer
+                        :source-url="getCameraById(zoomedCameraId).stream"
+                        :source-type="'video/x-flv'"
+                        :fallback-image="getCameraById(zoomedCameraId).image"
+                        :alt-text="getCameraById(zoomedCameraId).name"
+                        @loaded="calculateVideoPosition"
                     />
                   </template>
                 </template>
+
+                <!-- 无视频流：显示备用图片 -->
                 <template v-else>
                   <img :alt="getCameraById(zoomedCameraId).name" class="max-w-full max-h-full object-contain opacity-70" :src="getCameraById(zoomedCameraId).image"/>
                 </template>
               </div>
-              
+
+              <!-- ==================== 绘制识别框UI ==================== -->
+
               <!-- 绘制状态提示 -->
               <div v-if="isDrawing" class="absolute top-2 left-2 bg-black/70 text-green-400 text-[10px] px-2 py-1 rounded">
                 绘制识别框：已选 {{ drawingPoints.length }}/4 个点
               </div>
-              
-              <!-- 已绘制的点 -->
-              <div 
-                v-for="(point, index) in drawingPoints" 
-                :key="index"
-                class="absolute w-3 h-3 bg-green-400 rounded-full border-2 border-white"
-                :style="{
+
+              <!-- 已绘制的点位标记 -->
+              <div
+                  v-for="(point, index) in drawingPoints"
+                  :key="index"
+                  class="absolute w-3 h-3 bg-green-400 rounded-full border-2 border-white"
+                  :style="{
                   left: `calc(var(--video-left, 0%) + ${point[0] * 100}% * var(--video-width-ratio, 1))`,
                   top: `calc(var(--video-top, 0%) + ${point[1] * 100}% * var(--video-height-ratio, 1))`,
                   transform: 'translate(-50%, -50%)'
@@ -100,58 +125,52 @@
                   {{ index + 1 }}
                 </div>
               </div>
-              
-              <!-- 绘制的线 -->
+
+              <!-- 绘制线条（SVG覆盖层） -->
               <svg v-if="drawingPoints.length > 1" class="absolute inset-0 w-full h-full pointer-events-none" :style="{
                 transformOrigin: '0 0',
                 transform: `translate(var(--video-left, 0), var(--video-top, 0)) scale(var(--video-width-ratio, 1), var(--video-height-ratio, 1))`
               }">
                 <polyline
-                  :points="getPolylinePoints(drawingPoints)"
-                  stroke="#00ff00"
-                  stroke-width="2"
-                  fill="none"
+                    :points="getPolylinePoints(drawingPoints)"
+                    stroke="#00ff00"
+                    stroke-width="2"
+                    fill="none"
                 />
-                <!-- 闭合线 -->
+                <!-- 闭合线（4个点时形成矩形） -->
                 <polyline
-                  v-if="drawingPoints.length === 4"
-                  :points="getPolylinePoints([...drawingPoints, drawingPoints[0]])"
-                  stroke="#00ff00"
-                  stroke-width="2"
-                  fill="rgba(0, 255, 0, 0.1)"
+                    v-if="drawingPoints.length === 4"
+                    :points="getPolylinePoints([...drawingPoints, drawingPoints[0]])"
+                    stroke="#00ff00"
+                    stroke-width="2"
+                    fill="rgba(0, 255, 0, 0.1)"
                 />
               </svg>
             </div>
-            
+
+            <!-- ==================== 摄像头信息浮层 ==================== -->
             <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent p-2 flex flex-col justify-end">
-              <div class="flex flex-col gap-1">
-                <div class="flex items-center justify-between">
-                  <span class="text-[10px] bg-black/60 px-1.5 py-0.5 rounded border border-cyan-900/60">{{ getCameraById(zoomedCameraId).name }}</span>
-                  <span v-if="getCameraById(zoomedCameraId).status === 'recording'" class="text-[8px] font-mono text-cyan-400 animate-pulse">REC ●</span>
-                  <span v-else-if="getCameraById(zoomedCameraId).status === 'alarm'" class="text-[8px] font-mono text-red-500 animate-pulse">ALARM !!</span>
-                  <span v-else-if="getCameraById(zoomedCameraId).status === 'normal'" class="text-[8px] font-mono text-green-400">ONLINE</span>
-                  <span v-else-if="getCameraById(zoomedCameraId).status === 'offline'" class="text-[8px] font-mono text-red-500">OFFLINE</span>
-                </div>
-                <div class="flex items-center justify-between">
-                  <span class="text-[9px] bg-black/60 px-1.5 py-0.5 rounded border border-cyan-900/60">ID: {{ getCameraById(zoomedCameraId).id }}</span>
-                  <button 
-                    v-if="isDrawing" 
-                    class="text-[8px] px-2 py-0.5 rounded bg-red-600 text-white border border-red-400"
-                    @click.stop="resetDrawing"
-                  >
-                    取消
-                  </button>
-                </div>
+              <!-- 摄像头名称 + 状态 -->
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] bg-black/60 px-1.5 py-0.5 rounded border border-cyan-900/60">{{ getCameraById(zoomedCameraId).name }} | ID: {{ getCameraById(zoomedCameraId).id }}</span>
+                <!-- 状态指示灯 -->
+                <span v-if="getCameraById(zoomedCameraId).status === 'recording'" class="text-[8px] font-mono text-cyan-400 animate-pulse">REC ●</span>
+                <span v-else-if="getCameraById(zoomedCameraId).status === 'alarm'" class="text-[8px] font-mono text-red-500 animate-pulse">ALARM !!</span>
+                <span v-else-if="getCameraById(zoomedCameraId).status === 'normal'" class="text-[8px] font-mono text-green-400">ONLINE</span>
+                <span v-else-if="getCameraById(zoomedCameraId).status === 'offline'" class="text-[8px] font-mono text-red-500">OFFLINE</span>
               </div>
             </div>
-
           </template>
         </div>
       </div>
-      
-      <!-- 网格状态 -->
+
+      <!-- ==================== 模式2：网格状态（多摄像头矩阵） ==================== -->
       <div v-else class="monitor-grid">
+
+        <!-- 遍历所有摄像头 -->
         <div v-for="camera in cameras" :key="camera.id" class="monitor-item" @dblclick="zoomIn(camera.id)">
+
+          <!-- ==================== 离线状态 ==================== -->
           <template v-if="camera.status === 'offline'">
             <div class="flex flex-col items-center justify-center h-full">
               <Icon icon="material-symbols:video-camera-back-rounded" class="text-3xl text-slate-700" />
@@ -159,64 +178,70 @@
               <span class="text-[8px] text-red-500 font-bold mt-1">{{ camera.error }}</span>
             </div>
           </template>
+
+          <!-- ==================== 在线状态 ==================== -->
           <template v-else>
+
+            <!-- 有视频流：显示播放器 -->
             <template v-if="camera.stream">
               <div class="w-full h-full flex items-center justify-center">
+
+                <!-- WebRTC 协议播放器 -->
                 <template v-if="detectProtocol(camera.stream) === 'webrtc'">
-                  <SmartVideoPlayer 
-                    :camera-info="{
+                  <ZLMRTCClientPlayer
+                      :camera-info="{
                       cameraId: camera.id,
                       cameraName: camera.name,
                       status: camera.status,
                       playUrl: camera.stream,
                       width: camera.width || 1280,
                       height: camera.height || 720
-                    }" 
-                    :fallback-image="camera.image"
+                    }"
+                      :fallback-image="camera.image"
                   />
                 </template>
+
+                <!-- HTTP-FLV 协议播放器 -->
                 <template v-else>
-                  <VideoPlayer 
-                    :source-url="camera.stream" 
-                    :source-type="'video/x-flv'" 
-                    :fallback-image="camera.image" 
-                    :alt-text="camera.name"
+                  <FlvjsPlayer
+                      :source-url="camera.stream"
+                      :source-type="'video/x-flv'"
+                      :fallback-image="camera.image"
+                      :alt-text="camera.name"
                   />
                 </template>
               </div>
             </template>
+
+            <!-- 无视频流：显示备用图片 -->
             <template v-else>
               <div class="w-full h-full flex items-center justify-center">
                 <img :alt="camera.name" class="max-w-full max-h-full object-contain opacity-70" :src="camera.image"/>
               </div>
             </template>
+
+            <!-- ==================== 摄像头信息浮层 ==================== -->
             <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent p-2 flex flex-col justify-end">
-              <div class="flex flex-col gap-1">
-                <div class="flex items-center justify-between">
-                  <span class="text-[10px] bg-black/60 px-1.5 py-0.5 rounded border border-cyan-900/60">{{ camera.name }}</span>
-                  <span v-if="camera.status === 'recording'" class="text-[8px] font-mono text-cyan-400 animate-pulse">REC ●</span>
-                  <span v-else-if="camera.status === 'alarm'" class="text-[8px] font-mono text-red-500 animate-pulse">ALARM !!</span>
-                  <span v-else-if="camera.status === 'normal'" class="text-[8px] font-mono text-green-400">ONLINE</span>
-                  <span v-else-if="camera.status === 'offline'" class="text-[8px] font-mono text-red-500">OFFLINE</span>
-                </div>
-                <div class="flex items-center justify-between">
-                  <span class="text-[9px] bg-black/60 px-1.5 py-0.5 rounded border border-cyan-900/60">ID: {{ camera.id }}</span>
-                </div>
+              <!-- 摄像头名称 + 状态 -->
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] bg-black/60 px-1.5 py-0.5 rounded border border-cyan-900/60">{{ camera.name }} | ID: {{ camera.id }}</span>
+                <span v-if="camera.status === 'recording'" class="text-[8px] font-mono text-cyan-400 animate-pulse">REC ●</span>
+                <span v-else-if="camera.status === 'alarm'" class="text-[8px] font-mono text-red-500 animate-pulse">ALARM !!</span>
+                <span v-else-if="camera.status === 'normal'" class="text-[8px] font-mono text-green-400">ONLINE</span>
+                <span v-else-if="camera.status === 'offline'" class="text-[8px] font-mono text-red-500">OFFLINE</span>
               </div>
             </div>
 
           </template>
         </div>
-        
-        <!-- 加载中提示 -->
+
         <div v-if="loading && cameras.length === 0" class="flex items-center justify-center h-full">
           <p class="text-sm text-cyan-400 animate-pulse">正在加载摄像头信息...</p>
         </div>
-        
-        <!-- 错误提示 -->
         <div v-if="error && cameras.length === 0" class="flex items-center justify-center h-full">
-          <p class="text-sm text-red-400">{{ error }}</p>
+          <p class="text-sm text-red-400">没检测到摄像头数据，请检查配置文件！错误信息：{{ error }}</p>
         </div>
+
       </div>
     </div>
   </div>
@@ -225,11 +250,11 @@
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue';
 import { Icon } from '@iconify/vue';
-import SmartVideoPlayer from './SmartVideoPlayer.vue';
-import VideoPlayer from './VideoPlayer.vue';
+import ZLMRTCClientPlayer from './WebRTC.vue';
+import FlvjsPlayer from './HTTP-FLV.vue';
 
-console.log('MonitorGrid component script loaded这是测试用例');
-console.log('VideoPlayer imported:这是第二个测试用例', typeof VideoPlayer !== 'undefined');
+console.log('MonitorGrid component script loaded');
+console.log('Flvjs/ZLMRTCClient Player imported:', typeof FlvjsPlayer !== 'undefined');
 
 const props = defineProps({
   config: {
@@ -432,7 +457,7 @@ function detectProtocol(url) {
   if (url.includes('/webrtc?')) {
     return 'webrtc';
   } else if (url.endsWith('.flv') || url.includes('.flv?')) {
-    return 'flv';
+    return 'httpflv';
   } else {
     return 'unknown';
   }
@@ -446,7 +471,7 @@ async function fetchCameras() {
   
   try {
     console.log('开始获取摄像头信息...');
-    console.log('API地址:', 'http://localhost:8896/api/camera/live/list');
+    console.log('API地址:', 'http://127.0.0.1:8896/api/camera/live/list');
     
     // 调用API（使用相对路径，通过Vite代理转发）
     const response = await fetch('/api/camera/live/list');
@@ -508,7 +533,7 @@ function useDefaultCameras() {
       id: 1,
       name: 'CAM_01 进站大厅 A',
       status: 'recording',
-      stream: '/live/cam1.live.flv',
+      stream: '/live/cam1.live.flviiiiiiiiiii',
       image: '/images/placeholder.svg',
       width: 1280,
       height: 720
@@ -532,8 +557,18 @@ function useDefaultCameras() {
     },
     {
       id: 4,
-      name: 'CAM_04 4 号月台 - 进站向',
+      name: 'CAM_04 4 号',
       status: 'normal',
+      image: '/images/placeholder.svg',
+      width: 1280,
+      height: 720
+    },
+
+    {
+      id: 3,
+      name: 'CAM_04 4 号',
+      status: 'normal',
+      stream: '/live/cam2.live.flv',
       image: '/images/placeholder.svg',
       width: 1280,
       height: 720

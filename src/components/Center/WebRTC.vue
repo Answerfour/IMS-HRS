@@ -1,37 +1,31 @@
 <template>
   <div class="relative w-full h-full flex items-center justify-center bg-black">
-    <!-- 备用图片 -->
-    <video 
-      ref="videoRef" 
-      class="max-w-full max-h-full object-contain opacity-100" 
-      autoplay 
-      muted 
-      playsinline
-    >
-      您的浏览器不支持视频播放
+    <!-- Video element -->
+    <video ref="videoRef" class="max-w-full max-h-full object-contain opacity-100" autoplay muted playsinline>
+      Your browser does not support HTTP-FLV protocol playback
     </video>
-    <!-- 备用图片 -->
-    <img v-if="showFallback" :alt="cameraInfo.cameraName" class="max-w-full max-h-full object-contain opacity-100" :src="fallbackImage"/>
-    <!-- 错误提示 -->
+    <!-- Fallback image -->
+    <img v-if="showFallback" :alt="cameraInfo.cameraName" class="max-w-full max-h-full object-contain opacity-10" :src="fallbackImage"/>
+    <!-- Error message -->
     <div v-if="hasError" class="absolute inset-0 flex items-center justify-center bg-black/70">
       <div class="text-center">
         <span class="iconify text-3xl text-red-500 mb-2" data-icon="material-symbols:error-outline"></span>
-        <p class="text-sm text-white">视频流加载失败</p>
+        <p class="text-sm text-white">WebRTC协议及相关播放器加载失败</p>
         <p class="text-xs text-gray-400 mt-2">{{ cameraInfo.playUrl }}</p>
       </div>
     </div>
-    <!-- 摄像头信息 -->
+    <!-- Camera information -->
     <div class="absolute top-2 left-2 bg-black/70 text-white text-xs px-2 py-1 rounded flex items-center gap-2">
       <span>{{ cameraInfo.cameraName }}</span>
       <span :class="['inline-block w-2 h-2 rounded-full', statusClass]"></span>
       <span class="text-[8px]">{{ cameraInfo.status }}</span>
     </div>
-    <!-- 视频格式标识 -->
-    <div class="absolute bottom-2 left-2 bg-black/70 text-white text-[8px] px-1.5 py-0.5 rounded">
+    <!-- Video format indicator -->
+    <div class="absolute top-2 left-2 bg-green-400/50 text-white text-[10px] px-1.5 py-0.5 rounded">
       WebRTC
     </div>
-    <!-- 分辨率信息 -->
-    <div class="absolute bottom-2 right-2 bg-black/70 text-white text-[8px] px-1.5 py-0.5 rounded">
+    <!-- Resolution information -->
+    <div class="absolute bottom-2 right-2 bg-black/70 text-white text-[80px] px-1.5 py-0.5 rounded">
       {{ cameraInfo.width }}×{{ cameraInfo.height }}
     </div>
   </div>
